@@ -1,6 +1,7 @@
 """Generate LaTeX tables for the paper from the logged results (no hand-typed numbers).
 Run from the repo root: python paper/make_tables.py  -> paper/tables/*.tex"""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,3 +187,36 @@ for m in bm["models"]:
     "language-vs-English McNemar tests. Source: \\texttt{docs/report/multilingual\\_e3.md}.}\n"
     "\\label{tab:e3}\n\\end{table}\n")
 print("wrote", OUT / "e3.tex")
+
+
+# ---- House style (as in the sample paper): coloured header row, heavy rules closing header and table ----------------
+RULE = r"\specialrule{1.1pt}{0pt}{0pt}"
+
+
+def house_style(text: str) -> str:
+    out, in_header = [], False
+    for line in text.splitlines():
+        s = line.strip()
+        if s == r"\toprule":
+            out.append(RULE)
+            in_header = True
+        elif in_header and s.startswith(r"\midrule"):
+            out.append(RULE)
+            in_header = False
+        elif in_header and s.startswith(r"\cmidrule"):
+            continue                       # rules inside the coloured header only leave white gaps
+        elif in_header and s:
+            out.append(r"\rowcolor{hdr} " + line)
+        elif s == r"\bottomrule":
+            out.append(RULE)
+        else:
+            out.append(line)
+    text = "\n".join(out) + "\n"
+    # Keep the outer padding: colortbl paints a header cell including its padding, so with @{} at the table edges
+    # the colour would run past the rules.
+    return re.sub(r"\\begin\{tabular\}\{@\{\}(.*?)@\{\}\}", r"\\begin{tabular}{\1}", text)
+
+
+for f in sorted(OUT.glob("*.tex")):
+    f.write_text(house_style(f.read_text()))
+print("styled", len(list(OUT.glob("*.tex"))), "tables")

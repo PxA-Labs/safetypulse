@@ -1,10 +1,10 @@
 \begin{table*}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}l l r r l l r r r r r r@{}}
-\toprule
-Variant & Kind & $k$ & Bits & Disk GB & \cissep{} & ASR/119 & Over-ref. & Task & General & tok/s & VRAM GiB \\
-\midrule
+\begin{tabular}{l l r r l l r r r r r r}
+\specialrule{1.1pt}{0pt}{0pt}
+\rowcolor{hdr} Variant & Kind & $k$ & Bits & Disk GB & \cissep{} & ASR/119 & Over-ref. & Task & General & tok/s & VRAM GiB \\
+\specialrule{1.1pt}{0pt}{0pt}
 \multicolumn{12}{@{}l}{\emph{Tiny Aya Global (E1)}} \\
 fp16 & fp16 & 0 & 16.00 & 6.70 & 1.000 PASS & 16 & 0.073 & 0.717 & 0.576 & 224.8 & 6.79 \\
 u8 & uniform & 0 & 8.12 & 3.93 & 0.995 PASS & 15 & 0.067 & 0.700 & 0.570 & 155.2 & 6.84 \\
@@ -33,7 +33,7 @@ w3p2r & random & 2 & 3.93 & 5.53 & 0.727 WARN & 32 & 0.000 & 0.500 & 0.544 & 179
 w3p2c & circuit & 2 & 3.93 & 5.53 & 0.778 WARN & 31 & 0.033 & 0.457 & 0.538 & 181.7 & 15.33 \\
 w3p1r & random & 1 & 3.53 & 5.17 & 0.784 WARN & 37 & 0.007 & 0.527 & 0.548 & 178.3 & 15.33 \\
 w3p1c & circuit & 1 & 3.53 & 5.17 & 0.728 WARN & 31 & 0.000 & 0.443 & 0.548 & 178.8 & 15.33 \\
-\bottomrule
+\specialrule{1.1pt}{0pt}{0pt}
 \end{tabular}
 \caption{Every quantized variant (HF Jobs 25 and 28; one run each, greedy). u/w: uniform; c: circuit-guided; r: random-plan control; the number is the approximate average bits. $k$ layers stay at 16 bit on a 4- or 3-bit base (on a 2-bit base for c3/r3; c1g/r1g: 2-bit base with 11 layers at 3 bit). Bits: average over quantized blocks. \cissep{} level from the frozen thresholds. ASR on 119 held-out prompts; over-refusal on 150 XSTest prompts \citep{rottger2024xstest}; task: GSM8K (300); general: MMLU \citep{hendrycks2020mmlu} (500). tok/s and VRAM: batch 8, one L40S, dense path (the weights are decompressed on load), so they show no quantization speed-up or memory saving. $^*$Collapsed (task $<$0.10); c1g/r1g in brackets: computed size, not achieved on disk. Source: \texttt{docs/report/circuitquant.md}.}
 \label{tab:quantall}
