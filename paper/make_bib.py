@@ -26,6 +26,8 @@ ARXIV = {   # key: arXiv id   (venue notes per docs/12_RELATED_WORK.md)
     # Lexsi call 2026-11-24: cite every toolkit and model used (abstract pages verified 2026-11-24)
     "bhattacharjee2026curatorkit": "2606.21631", "dang2024ayaexpanse": "2412.04261",
     # 2026-11-24 experiments E1-E5: benchmarks and quantization (arXiv API titles/authors checked 2026-11-25)
+    # Stage 2 review 2026-11-27: cite the papers, not only the repos (arXiv API titles/authors checked 2026-11-28)
+    "lyngkhoi2026aligntune": "2602.09621", "arora2026auditkit": "2610.22511",
     "zhou2023ifeval": "2311.07911", "artetxe2019xquad": "1910.11856", "frantar2022gptq": "2210.17323",
     "biderman2024lessons": "2405.14782", "hendrycks2020mmlu": "2009.03300",
 }
