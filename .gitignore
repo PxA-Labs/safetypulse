@@ -57,3 +57,13 @@ paper/*.log
 paper/*.bbl
 paper/*.blg
 paper/*.out
+
+# Local-only files: Claude Code settings, notes, and the lock file from local `uv run --with ...` calls
+# (the package installs with pip)
+.claude/
+research-notes/
+uv.lock
+# Reference videos for social posts
+/*.mp4
+# Harmful probe prompts stay local (see kaggle/executed/06_circuit_discovery/RUN_SUMMARY.md)
+kaggle/executed/*/files/*probe_pairs.jsonl
