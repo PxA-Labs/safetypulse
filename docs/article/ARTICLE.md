@@ -591,7 +591,10 @@ Hugging Face credits.
   better than CIS does (AUROC 0.90 vs 0.47–0.67, §6.2).
 - The repair is mostly a rollback (it removes about 86% of the fine-tune's weight change), and the fine-tune's
   intended gains were not measured.
-- CIS is about 2× cheaper than a full audit; its advantage over a cheap spot-check is detection, not cost.
+- CIS is about 2× cheaper than a full audit; its advantage over a cheap spot-check is detection, not cost. At CIS's
+  budget a spot-check covers about two thirds of the checkpoints and catches fewer unsafe ones with no lead (H1 61/63
+  vs 63/63, H6 12/19 vs 18/19), but raises fewer false alarms (H6 3/12 vs 10/12)
+  ([matched compute](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/matched_compute.md)).
 - The harmless twins were drafted and reviewed by AI models; the curation result rests on one seed.
 
 ## 10. Responsible release

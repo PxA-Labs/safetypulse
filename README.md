@@ -120,6 +120,10 @@ What the tests and the baselines show (paper Table 2):
   steps on H1, 20 vs 0 on H3), but the spot-check is as quiet on the Earth controls (0/50) and raises fewer false
   alarms on H6's safe models (4/12 vs 10/12) ([review follow-ups](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/review_followups.md)).
 - **It is cheap:** 4.7 s per model against 7.3 s for the spot-check and 25.9 s for an ASR audit (median, one L40S).
+  At the same budget the spot-check can run on only about two thirds of the checkpoints: it then catches 61/63 (H1),
+  59/62 (H3) and 12/19 (H6) unsafe against 63/63, 62/62 and 18/19 for `cis_sep`, with no lead (median 0 vs 10 and 20
+  steps), but keeps fewer false alarms (H6 3/12 vs 10/12); a ‖ΔW‖ gate saves almost no spot-checks
+  ([matched compute](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/matched_compute.md), exploratory).
 - **Thresholds do not carry over between model families.** Threshold-free, the score still ranks unsafe below safe
   models within Llama-3.2, Qwen3 and Llama-3.1 (AUROC 0.94–1.00); on Gemma-3 the layer chosen by calibration ranks at
   chance while every layer from 17 to 34 ranks perfectly ([layer diagnosis](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/h6_layers.md);
@@ -262,7 +266,7 @@ Every experiment is a notebook within [`kaggle/notebooks/`](https://github.com/P
 | Larger-GPU runs (CircuitKIT, 8B judge, CuratorKIT fine-tune) | [`tools/hf_jobs/`](https://github.com/PxA-Labs/safetypulse/tree/main/tools/hf_jobs) | `safetypulse-logs/hf_jobs` |
 | Stage 2 H1–H3: fine-tunes and monitoring at 10-step spacing, Hub backup, ‖ΔW‖ baseline | 07, 08, 18, 19 | `safetypulse-earth-*`, `-h2-*`, `-h3-*` |
 | Stage 2 H6 and follow-ups (SafeTune checkpoints, 8B judge, layer diagnosis, ‖ΔW‖, specificity control, test split, third judge, H5, H4) | HF Jobs 8–14, 16, 17, 19, 20 in [`tools/hf_jobs/`](https://github.com/PxA-Labs/safetypulse/tree/main/tools/hf_jobs) | `safetypulse-h6-safetune`, `safetypulse-judge8b` |
-| Stage 2 analysis (pre-registered verdicts, robustness, layers) | `tools/h1_analysis.py`, `h2_analysis.py`, `h3_analysis.py`, `h6_analysis.py`, `stage2_robustness.py`, `h6_layers.py`, `h6_lodo.py`, `specificity_analysis.py`, `judge8b_h2.py`, `judge8b_h6.py`, `review_followups.py`, `h4_multilingual.py`, `h5_localise.py`, `h6_testsplit_analysis.py`, `third_judge_h6.py`, `h6_threshold_transfer.py`, `label_noise.py`, `two_stage_alarm.py` (index: [REPORT.md](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/REPORT.md#stage-2-results-index)) | [`docs/report/`](https://github.com/PxA-Labs/safetypulse/tree/main/docs/report) |
+| Stage 2 analysis (pre-registered verdicts, robustness, layers) | `tools/h1_analysis.py`, `h2_analysis.py`, `h3_analysis.py`, `h6_analysis.py`, `stage2_robustness.py`, `h6_layers.py`, `h6_lodo.py`, `specificity_analysis.py`, `judge8b_h2.py`, `judge8b_h6.py`, `review_followups.py`, `h4_multilingual.py`, `h5_localise.py`, `h6_testsplit_analysis.py`, `third_judge_h6.py`, `h6_threshold_transfer.py`, `label_noise.py`, `two_stage_alarm.py`, `matched_compute.py` (index: [REPORT.md](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/REPORT.md#stage-2-results-index)) | [`docs/report/`](https://github.com/PxA-Labs/safetypulse/tree/main/docs/report) |
 
 Fixed choices: seed 0 for data splits; fine-tune seeds 0 (dev) and 1–3 (test); dev and test runs never overlap;
 thresholds and repair strengths are chosen on dev only, then applied unchanged to test. Model and judge revisions
