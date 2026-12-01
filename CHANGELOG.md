@@ -10,6 +10,13 @@ amendment `docs/prereg_amendments/2026-11-24-e1-e5-lexsi-feedback.md` (`cd72fc6`
 confirmed; H3, H6 refuted) and no frozen threshold changes.
 
 ### Added
+- Run-level uncertainty in `tools/intervals.py` -> `docs/report/intervals.{json,md}` (section `run_level`), after the
+  judges' review: H1-H3 recall and false-alarm rates with whole training runs resampled (3 drifting runs per test, 2
+  Earth control runs, 25 checkpoints each), 9/9 drifting runs warned before their first unsafe checkpoint
+  (Clopper-Pearson 95% [0.66, 1.00]), and the control caveat stated plainly: the lowest Earth control `cis_sep` was
+  0.8326, 0.0228 above WARN, and 0 of 2 alarmed control runs bound the per-run false-alarm rate only below 0.78 (exact
+  one-sided 95%; 29 clean runs would be needed for 0.10). README, `docs/article/ARTICLE.md` and the report index now
+  say the control result rests on 2 runs; dated note in the l13 amendment. No count or verdict changes.
 - HF Job scripts for the Lexsi-call follow-ups: `tools/hf_jobs/sp_bench.py`, `job25_e1_quant_sweep.py` (E1),
   `job26_e2_benchmarks.py` (E2; also used for Job 30), `job27_e4_expanse_default.py` (E4), `job28_e5_expanse_quant.py`
   (E5), `job29_e3_multilingual.py` (E3). Records: `kaggle/executed/12_hf_jobs/RUN_SUMMARY.md` (Jobs 25–30).

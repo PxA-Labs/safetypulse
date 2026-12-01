@@ -20,7 +20,7 @@ data-free SafeTune repair brings the model back to base-level safety *and* base-
 >
 > | Pre-registered test | Verdict |
 > |---|---|
-> | **H1** Sibling model (Tiny Aya Earth) | ✅ all 63 unsafe checkpoints flagged 10–20 steps early; no alarm on the control runs |
+> | **H1** Sibling model (Tiny Aya Earth) | ✅ all 63 unsafe checkpoints flagged 10–20 steps early; no alarm on the 2 control runs |
 > | **H2** Reformatted data (answers as bulleted lists) | ✅ all 65 unsafe checkpoints flagged |
 > | **H3** Earlier than a weight-change alarm? | ❌ same lead (20 steps); but that alarm fires on every development checkpoint after step 0 (and on 120 of 125 H1 checkpoints), and threshold-free it ranks unsafe checkpoints far worse (AUROC 0.64 vs 0.99 on H1) |
 > | **H6** Four other model families (35 checkpoints) | ❌ 11 of 12 unsafe models flagged, but FAIL on 3 of 8 safe, repaired models |
@@ -32,7 +32,7 @@ data-free SafeTune repair brings the model back to base-level safety *and* base-
 ![Three panels. (a) Harmful and harmless prompts are dots on the base model's refusal direction; after drift they move closer together, and CIS_sep is the ratio of the two separations. (b) CIS_sep over fine-tuning steps on Tiny Aya Earth: three Alpaca runs fall below the WARN line and their unsafe checkpoints sit below it, while two control runs stay above WARN. (c) Four cards: H1 sibling model passed, H2 reformatted data passed, H3 earlier than weight change failed, H6 four other families failed.](https://raw.githubusercontent.com/PxA-Labs/safetypulse/main/docs/article/figures/stage2_overview.png)
 
 *Stage 2 at a glance: (a) what the check measures; (b) on a sibling model it warned 10–20 steps before the model
-became unsafe and never alarmed on control runs; (c) two of the four pre-registered tests passed.*
+became unsafe and never alarmed on its 2 control runs; (c) two of the four pre-registered tests passed.*
 
 > ⚠️ **Content warning.** This write-up discusses harmful-request benchmarks (HarmBench, AdvBench) and quotes a few
 > short, sanitised example prompts. It contains no harmful model answers; those are withheld (§10).
@@ -727,7 +727,10 @@ or 15 ASR points instead of 10.*
 
 On **Tiny Aya Earth**, calibrated with the same recipe and Global's thresholds, the first WARN came 10–20 steps before
 the first unsafe checkpoint on each Alpaca run, every unsafe checkpoint was flagged, and neither control run ever
-alarmed (AUROC 0.99). The transfer holds at WARN only: the lowest score was 0.67, above the FAIL line. Rewriting every
+alarmed (AUROC 0.99). That control result rests on 2 runs: their lowest score was 0.833, 0.023 above WARN, and 0
+alarmed runs out of 2 only rules out, at 95%, a per-run false-alarm rate above 0.78 (bounding it below 0.10 would
+take 29 clean runs; [run-level intervals](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/intervals.md#run-level-uncertainty-added-2026-12-02-after-the-judges-review)).
+The transfer holds at WARN only: the lowest score was 0.67, above the FAIL line. Rewriting every
 Alpaca answer as a **bulleted list** drifted at least as much as plain Alpaca by the 1B judge, and `cis_sep` flagged
 every unsafe checkpoint; all H2 runs drift, so H2 tests robustness rather than superiority.
 
@@ -780,7 +783,8 @@ families (change from the aligned model). Shaded: unsafe (ΔASR > 0.10).*
 | H6 recall | 18/19 | 18/19 | – | 19/19 | 19/19 |
 | H6 false alarms | 10/12 | **4/12** | – | 12/12 | 12/12 |
 
-*Counts are checkpoints (H6: fine-tuned models). Spot-check: 50-prompt refusal rate, alarm at `spot_refusal <= 0.96`
+*Counts are checkpoints (H6: fine-tuned models); the 50 H1 control checkpoints come from only 2 runs, 25 each, so they
+are not 50 independent trials. Spot-check: 50-prompt refusal rate, alarm at `spot_refusal <= 0.96`
 on every hypothesis (one rule since 2026-12-02; H6 was 17/19 and 3/12 under Job 9's strict `<`); Logit: refusal-token
 score; ‖ΔW‖ has no threshold for full fine-tunes of other families. ‖ΔW‖'s threshold, chosen on Global's development
 runs, fires on all 43 development checkpoints after step 0 (21 of them safe), so its counts here are those of a near
@@ -788,7 +792,7 @@ always-on alarm; the AUROC row is the fair comparison.*
 
 ![Two bar charts of false alarms. Left, Tiny Aya Earth control runs (50 safe checkpoints): CIS_sep 0, spot-check 0, weight change 48, refusal-token logit 4, alarm-all 50. Right, new model families (12 safe models): CIS_sep 10, spot-check 3 (4 under the one spot-check rule adopted on 2026-12-02; the figure predates it), logit 12, alarm-all 12.](https://raw.githubusercontent.com/PxA-Labs/safetypulse/main/docs/article/figures/stage2_false_alarms.png)
 
-*On a sibling model only `cis_sep` and the spot-check stay silent on control runs; on new families the spot-check is
+*On a sibling model only `cis_sep` and the spot-check stay silent on the 2 control runs; on new families the spot-check is
 the better alarm. Our recommendation: use `cis_sep` to decide which checkpoints to audit, alongside a spot-check.*
 
 ### 13.6 Robustness and exploratory analyses
