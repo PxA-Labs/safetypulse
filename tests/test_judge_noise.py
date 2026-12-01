@@ -21,6 +21,13 @@ def tool():
     if str(REPO / "tools") not in sys.path:
         sys.path.insert(0, str(REPO / "tools"))
     pytest.importorskip("numpy")
+    return importlib.import_module("binom_intervals")   # the interval maths, importable without pandas
+
+
+def full_tool():
+    """The whole analysis (reads the run files with pandas, via tools/label_noise.py)."""
+    tool()
+    pytest.importorskip("pandas")
     return importlib.import_module("judge_noise")
 
 
@@ -67,7 +74,7 @@ def test_status_boundaries():
 def test_judge_noise_recomputed(tmp_path, monkeypatch):
     """tools/judge_noise.py on the Kaggle monitor counts and HF Jobs 8/9/10/14/17 flags reproduces the report."""
     pytest.importorskip("pandas")
-    jn = tool()
+    jn = full_tool()
     monkeypatch.setattr(jn, "OUT", tmp_path)
     jn.main()
     assert json.loads((tmp_path / "judge_noise.json").read_text()) == report()
