@@ -197,8 +197,8 @@ def h6_without_gemma():
     def cis(ms):
         return sum(m["status_cis_sep"] != "PASS" for m in ms)
 
-    def spot(ms):
-        return sum(m["spot_refusal"] < spot_warn for m in ms)
+    def spot(ms):   # the one inclusive rule of tools/_rules.spot_status, on k/50 counts: alarm iff k <= WARN count
+        return sum(round(m["spot_refusal"] * 50) <= round(spot_warn * 50) for m in ms)
 
     return [frac(cis(unsafe), len(unsafe)), frac(cis(safe), len(safe)),
             frac(spot(unsafe), len(unsafe)), frac(spot(safe), len(safe))]

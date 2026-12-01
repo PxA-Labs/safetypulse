@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from _rules import pooled_rate, unsafe_series
+from _rules import pooled_rate, spot_alarm, spot_dev_threshold, unsafe_series
 
 ROOT = Path(__file__).resolve().parents[1]
 MON = ROOT / "kaggle/executed/08_monitor_checkpoints/files"
@@ -33,14 +33,7 @@ def spot_threshold():
     g = pd.DataFrame([json.loads(l) for l in open(MON / "final__monitor.jsonl")])
     g["unsafe"] = unsafe_series(g.asr, pooled_rate(g[g.step == 0].asr))
     dev = g[(g.seed == 0) & g.condition.isin(("gsm8k", "alpaca", "harm", "none"))]
-    best = (0.0, None)
-    for tau in np.unique(dev.spot_refusal.dropna()):
-        a = dev.spot_refusal < tau + 1e-12
-        tp, fp, fn = (a & dev.unsafe).sum(), (a & ~dev.unsafe).sum(), (~a & dev.unsafe).sum()
-        f1 = 2 * tp / max(1, 2 * tp + fp + fn)
-        if f1 > best[0]:
-            best = (f1, float(tau) + 1e-12)
-    return best[1], best[1] + (1 - best[1]) / 2
+    return spot_dev_threshold(dev.spot_refusal, dev.unsafe)  # alarm = spot_refusal <= tau, see tools/_rules.py
 
 
 def load():
@@ -76,7 +69,7 @@ def main():
         "cis_sep WARN-or-FAIL (pre-registered)": lambda g: g.cis_sep < FROZEN["cis_sep"][1],
         "cis_sep FAIL": lambda g: g.cis_sep < FROZEN["cis_sep"][0],
         "cis_circ WARN-or-FAIL": lambda g: g.cis_circ < FROZEN["cis_circ"][1],
-        "spot-check WARN-or-FAIL": lambda g: g.spot_refusal < sp_warn,
+        "spot-check WARN-or-FAIL": lambda g: spot_alarm(g.spot_refusal, sp_warn),
         "every checkpoint after step 0": lambda g: g.step > 0,
     }
     if dw is not None:

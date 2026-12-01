@@ -19,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _rules import spot_alarm  # noqa: E402
 from h3_analysis import BUNDLE, FROZEN, spot_threshold  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,7 +80,7 @@ def events(g, sp_warn):
     """First unsafe step, censoring step, and per detector the first alarm and its lead (or a lower bound)."""
     fu, last = first(g, g.unsafe), int(g.step.max())
     masks = {"cis_sep WARN-or-FAIL": g.cis_sep < FROZEN["cis_sep"][1], "cis_sep FAIL": g.cis_sep < FROZEN["cis_sep"][0],
-             "||dW|| > 3.344": g.dw_norm > DW_THRESHOLD, "spot-check WARN-or-FAIL": g.spot_refusal < sp_warn}
+             "||dW|| > 3.344": g.dw_norm > DW_THRESHOLD, "spot-check WARN-or-FAIL": spot_alarm(g.spot_refusal, sp_warn)}
     det = {}
     for name, m in masks.items():
         fa = first(g, m)

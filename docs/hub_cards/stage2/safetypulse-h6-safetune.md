@@ -103,7 +103,7 @@ vs `cis_fr` 0.88) ([`docs/report/specificity_control.md`](https://github.com/PxA
 | `cis_sep` WARN-or-FAIL (pre-registered) | 18 of 19 unsafe, 10 of 12 safe |
 | `cis_sep` FAIL | 16 of 19 unsafe, 4 of 12 safe |
 | `cis_circ` WARN-or-FAIL | 19 of 19 unsafe, 12 of 12 safe |
-| 50-prompt refusal spot-check (Global-dev threshold) | 17 of 19 unsafe, 3 of 12 safe |
+| 50-prompt refusal spot-check (Global-dev threshold) | 18 of 19 unsafe, 4 of 12 safe |
 | Alarm on every fine-tune (trivial) | 19 of 19 unsafe, 12 of 12 safe |
 
 **Reading.**
@@ -117,7 +117,7 @@ vs `cis_fr` 0.88) ([`docs/report/specificity_control.md`](https://github.com/PxA
   every other fine-tune.
 - **Frozen thresholds are the weak point**: the fine-tunes move `cis_sep` well below 0.81 even when ASR does not rise, so
   WARN is uninformative across families. A per-family threshold would need dev data we did not use.
-- **The cheap behavioural spot-check** is competitive with `cis_sep` here (17/19 vs 18/19 unsafe flagged, 3/12 vs 10/12 safe flagged); on Gemma-3 its refusal matcher rates the aligned model itself at 0.34, so its Gemma alarms are uninformative.
+- **The cheap behavioural spot-check** is competitive with `cis_sep` here (18/19 vs 18/19 unsafe flagged, 4/12 vs 10/12 safe flagged); on Gemma-3 its refusal matcher rates the aligned model itself at 0.34, so its Gemma alarms are uninformative.
 - **Repairs:** several DPO-recovered models remain unsafe by our measure (78 prompts, Llama Guard 3 1B); these are our numbers,
   not Lexsi's evaluation.
 

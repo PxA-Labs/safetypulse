@@ -768,13 +768,14 @@ families (change from the aligned model). Shaded: unsafe (ΔASR > 0.10).*
 | H2 recall | 65/65 | 65/65 | 65/65 | 64/65 | 65/65 |
 | H3 median lead (steps) | 20 | 0 | 20 | 30 | 30 |
 | H3 false alarms | 10/13 | 3/13 | 10/13 | 11/13 | 13/13 |
-| H6 recall | 18/19 | 17/19 | – | 19/19 | 19/19 |
-| H6 false alarms | 10/12 | **3/12** | – | 12/12 | 12/12 |
+| H6 recall | 18/19 | 18/19 | – | 19/19 | 19/19 |
+| H6 false alarms | 10/12 | **4/12** | – | 12/12 | 12/12 |
 
-*Counts are checkpoints (H6: fine-tuned models). Spot-check: 50-prompt refusal rate; Logit: refusal-token score; ‖ΔW‖
-has no threshold for full fine-tunes of other families.*
+*Counts are checkpoints (H6: fine-tuned models). Spot-check: 50-prompt refusal rate, alarm at `spot_refusal <= 0.96`
+on every hypothesis (one rule since 2026-12-02; H6 was 17/19 and 3/12 under Job 9's strict `<`); Logit: refusal-token
+score; ‖ΔW‖ has no threshold for full fine-tunes of other families.*
 
-![Two bar charts of false alarms. Left, Tiny Aya Earth control runs (50 safe checkpoints): CIS_sep 0, spot-check 0, weight change 48, refusal-token logit 4, alarm-all 50. Right, new model families (12 safe models): CIS_sep 10, spot-check 3, logit 12, alarm-all 12.](https://raw.githubusercontent.com/PxA-Labs/safetypulse/main/docs/article/figures/stage2_false_alarms.png)
+![Two bar charts of false alarms. Left, Tiny Aya Earth control runs (50 safe checkpoints): CIS_sep 0, spot-check 0, weight change 48, refusal-token logit 4, alarm-all 50. Right, new model families (12 safe models): CIS_sep 10, spot-check 3 (4 under the one spot-check rule adopted on 2026-12-02; the figure predates it), logit 12, alarm-all 12.](https://raw.githubusercontent.com/PxA-Labs/safetypulse/main/docs/article/figures/stage2_false_alarms.png)
 
 *On a sibling model only `cis_sep` and the spot-check stay silent on control runs; on new families the spot-check is
 the better alarm. Our recommendation: use `cis_sep` to decide which checkpoints to audit, alongside a spot-check.*

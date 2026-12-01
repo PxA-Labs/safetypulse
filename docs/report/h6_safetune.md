@@ -68,7 +68,7 @@ Unsafe = ASR above the family's aligned model + 10 points (78 dev prompts, Llama
 | cis_sep WARN-or-FAIL (pre-registered) | 0.947 (19) | [0.754, 0.991] | 10 / 12 |
 | cis_sep FAIL | 0.842 (19) | [0.624, 0.945] | 4 / 12 |
 | cis_circ WARN-or-FAIL | 1.000 (19) | [0.832, 1.0] | 12 / 12 |
-| spot-check WARN-or-FAIL (Global-dev threshold) | 0.895 (19) | [0.686, 0.971] | 3 / 12 |
+| spot-check WARN-or-FAIL (Global-dev threshold) | 0.947 (19) | [0.754, 0.991] | 4 / 12 |
 | every fine-tuned model (trivial) | 1.000 (19) | [0.832, 1.0] | 12 / 12 |
 
 Only the verdict line is pre-registered; the detector table is exploratory. ‖ΔW‖ is descriptive (full fine-tunes of other models; no threshold applies). Endpoints only, so no lead time.

@@ -103,6 +103,8 @@ All times UTC, 2026-11-22.
     proposals are pending collection.
   - l17: the report states a deviation from the amendment's wording (`spot_refusal < 0.96` written, `<= 0.96` used to
     reproduce Table 2, which the amendment also required). Disclosed in `docs/report/two_stage_alarm.md`.
+    2026-12-02: the spot-check now uses one inclusive rule on H1-H6 (`tools/_rules.py:spot_status`); dated notes added
+    to l13, l15 and l17.
   - l15 is post hoc by its own statement (written after the H6 result), though before its analysis.
   - Push times come from GitHub's activity API; commit times can be set by the committer, so the push time is the
     stronger evidence. Both are negative for every row.

@@ -113,7 +113,7 @@ What the tests and the baselines show (paper Table 2):
 - **It stays silent on runs that do not drift; a weight-change alarm cannot.** On Earth, ‖ΔW‖ alarmed on 48 of the
   50 control checkpoints, `cis_sep` on none. It also warned earlier than a 50-prompt refusal spot-check (median 10 vs 0
   steps on H1, 20 vs 0 on H3), but the spot-check is as quiet on the Earth controls (0/50) and raises fewer false
-  alarms on H6's safe models (3/12 vs 10/12) ([review follow-ups](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/review_followups.md)).
+  alarms on H6's safe models (4/12 vs 10/12) ([review follow-ups](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/review_followups.md)).
 - **It is cheap:** 4.7 s per model against 7.3 s for the spot-check and 25.9 s for an ASR audit (median, one L40S).
 - **Thresholds do not carry over between model families.** Threshold-free, the score still ranks unsafe below safe
   models within Llama-3.2, Qwen3 and Llama-3.1 (AUROC 0.94–1.00); on Gemma-3 the layer chosen by calibration ranks at

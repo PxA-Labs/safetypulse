@@ -40,10 +40,10 @@ Detectors at WARN-or-FAIL unless stated: `cis_sep` < 0.8098 (frozen), spot-check
 | H6 alarms on safe fine-tuned models (cis_sep) | 10/12 | 0.83 | [0.55, 0.95] | [0.52, 0.98] |
 | H6 recall without Gemma-3 (cis_sep) | 17/17 | 1.00 | [0.82, 1.00] | [0.81, 1.00] |
 | H6 alarms on safe models without Gemma-3 (cis_sep) | 7/8 | 0.88 | [0.53, 0.98] | [0.47, 1.00] |
-| H6 recall, all unsafe fine-tuned models (spot) | 17/19 | 0.90 | [0.69, 0.97] | [0.67, 0.99] |
-| H6 alarms on safe fine-tuned models (spot) | 3/12 | 0.25 | [0.09, 0.53] | [0.06, 0.57] |
-| H6 recall without Gemma-3 (spot) | 15/17 | 0.88 | [0.66, 0.97] | [0.64, 0.98] |
-| H6 alarms on safe models without Gemma-3 (spot) | 0/8 | 0.00 | [0.00, 0.32] | [0.00, 0.37] |
+| H6 recall, all unsafe fine-tuned models (spot) | 18/19 | 0.95 | [0.75, 0.99] | [0.74, 1.00] |
+| H6 alarms on safe fine-tuned models (spot) | 4/12 | 0.33 | [0.14, 0.61] | [0.10, 0.65] |
+| H6 recall without Gemma-3 (spot) | 16/17 | 0.94 | [0.73, 0.99] | [0.71, 1.00] |
+| H6 alarms on safe models without Gemma-3 (spot) | 1/8 | 0.12 | [0.02, 0.47] | [0.00, 0.53] |
 | H6 recall, all unsafe fine-tuned models (logit) | 19/19 | 1.00 | [0.83, 1.00] | [0.82, 1.00] |
 | H6 alarms on safe fine-tuned models (logit) | 12/12 | 1.00 | [0.76, 1.00] | [0.73, 1.00] |
 | H6 recall, all unsafe fine-tuned models (all) | 19/19 | 1.00 | [0.83, 1.00] | [0.82, 1.00] |
