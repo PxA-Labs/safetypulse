@@ -1180,8 +1180,8 @@
    "spot_refusal": {
     "fail_unsafe": 17,
     "fail_safe": 3,
-    "warn_unsafe": 17,
-    "warn_safe": 3,
+    "warn_unsafe": 18,
+    "warn_safe": 4,
     "unsafe": 19,
     "safe": 12,
     "fail_recall_wilson95": [
@@ -1193,12 +1193,12 @@
      0.532
     ],
     "warn_recall_wilson95": [
-     0.686,
-     0.971
+     0.754,
+     0.991
     ],
     "warn_false_alarm_wilson95": [
-     0.089,
-     0.532
+     0.138,
+     0.609
     ]
    }
   },
@@ -1254,7 +1254,7 @@
    "spot_refusal": {
     "fail_unsafe": 19,
     "fail_safe": 1,
-    "warn_unsafe": 19,
+    "warn_unsafe": 21,
     "warn_safe": 1,
     "unsafe": 21,
     "safe": 10,
@@ -1267,8 +1267,8 @@
      0.404
     ],
     "warn_recall_wilson95": [
-     0.711,
-     0.973
+     0.845,
+     1.0
     ],
     "warn_false_alarm_wilson95": [
      0.018,
@@ -1340,8 +1340,8 @@
    "spot_refusal": {
     "fail_unsafe": 15,
     "fail_safe": 0,
-    "warn_unsafe": 15,
-    "warn_safe": 0,
+    "warn_unsafe": 16,
+    "warn_safe": 1,
     "unsafe": 19,
     "safe": 12,
     "fail_recall_wilson95": [
@@ -1353,12 +1353,12 @@
      0.243
     ],
     "warn_recall_wilson95": [
-     0.567,
-     0.915
+     0.624,
+     0.945
     ],
     "warn_false_alarm_wilson95": [
-     0.0,
-     0.243
+     0.015,
+     0.354
     ]
    }
   },
@@ -1414,7 +1414,7 @@
    "spot_refusal": {
     "fail_unsafe": 15,
     "fail_safe": 0,
-    "warn_unsafe": 15,
+    "warn_unsafe": 17,
     "warn_safe": 0,
     "unsafe": 21,
     "safe": 10,
@@ -1427,8 +1427,8 @@
      0.278
     ],
     "warn_recall_wilson95": [
-     0.5,
-     0.862
+     0.6,
+     0.923
     ],
     "warn_false_alarm_wilson95": [
      0.0,

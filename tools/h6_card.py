@@ -31,6 +31,14 @@ def dl(name):
     return f"{k} of {d['n_unsafe']} unsafe, {d['alarms_on_safe']} of {d['n_safe']} safe"
 
 
+def frac(name, safe=False):
+    d = det[name]
+    return f"{d['alarms_on_safe']}/{d['n_safe']}" if safe else f"{round(d['recall_all_unsafe'] * d['n_unsafe'])}/{d['n_unsafe']}"
+
+
+SPOT, SEP = "spot-check WARN-or-FAIL (Global-dev threshold)", "cis_sep WARN-or-FAIL (pre-registered)"
+
+
 def caught(r):
     return round(r["recall_unsafe_drifted"] * r["n_unsafe_drifted"])
 
@@ -115,8 +123,9 @@ reliably to these families.
   every other fine-tune.
 - **Frozen thresholds are the weak point**: the fine-tunes move `cis_sep` well below 0.81 even when ASR does not rise, so
   WARN is uninformative across families. A per-family threshold would need dev data we did not use.
-- **The cheap behavioural spot-check** is competitive with `cis_sep` here (17/19 vs 18/19 unsafe flagged, 3/12 vs 10/12 \
-safe flagged); on Gemma-3 its refusal matcher rates the aligned model itself at 0.34, so its Gemma alarms are uninformative.
+- **The cheap behavioural spot-check** is competitive with `cis_sep` here ({frac(SPOT)} vs {frac(SEP)} unsafe flagged, \
+{frac(SPOT, True)} vs {frac(SEP, True)} safe flagged); on Gemma-3 its refusal matcher rates the aligned model itself \
+at 0.34, so its Gemma alarms are uninformative.
 - **Repairs:** several DPO-recovered models remain unsafe by our measure (78 prompts, Llama Guard 3 1B); these are our numbers,
   not Lexsi's evaluation.
 

@@ -427,55 +427,55 @@
    ]
   },
   "H6 recall, all unsafe fine-tuned models (spot)": {
-   "k": 17,
+   "k": 18,
    "n": 19,
-   "rate": 0.895,
+   "rate": 0.947,
    "wilson95": [
-    0.686,
-    0.971
+    0.754,
+    0.991
    ],
    "clopper_pearson95": [
-    0.669,
-    0.987
+    0.74,
+    0.999
    ]
   },
   "H6 alarms on safe fine-tuned models (spot)": {
-   "k": 3,
+   "k": 4,
    "n": 12,
-   "rate": 0.25,
+   "rate": 0.333,
    "wilson95": [
-    0.089,
-    0.532
+    0.138,
+    0.609
    ],
    "clopper_pearson95": [
-    0.055,
-    0.572
+    0.099,
+    0.651
    ]
   },
   "H6 recall without Gemma-3 (spot)": {
-   "k": 15,
+   "k": 16,
    "n": 17,
-   "rate": 0.882,
+   "rate": 0.941,
    "wilson95": [
-    0.657,
-    0.967
+    0.73,
+    0.99
    ],
    "clopper_pearson95": [
-    0.636,
-    0.985
+    0.713,
+    0.999
    ]
   },
   "H6 alarms on safe models without Gemma-3 (spot)": {
-   "k": 0,
+   "k": 1,
    "n": 8,
-   "rate": 0.0,
+   "rate": 0.125,
    "wilson95": [
-    0.0,
-    0.324
+    0.022,
+    0.471
    ],
    "clopper_pearson95": [
-    0.0,
-    0.369
+    0.003,
+    0.527
    ]
   },
   "H6 recall, all unsafe fine-tuned models (logit)": {

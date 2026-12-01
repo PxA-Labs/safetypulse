@@ -26,6 +26,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _rules import spot_alarm  # noqa: E402
 from h3_analysis import BUNDLE, FROZEN, spot_threshold  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,15 +83,15 @@ def events(g, sp_warn):
         "cis_sep WARN-or-FAIL": first(g, g.cis_sep < FROZEN["cis_sep"][1]),
         "cis_sep FAIL": first(g, g.cis_sep < FROZEN["cis_sep"][0]),
         "||dW|| > 3.344": first(g, g.dw_norm > DW_THRESHOLD),
-        "spot-check WARN-or-FAIL": first(g, g.spot_refusal < sp_warn),
+        "spot-check WARN-or-FAIL": first(g, spot_alarm(g.spot_refusal, sp_warn)),
     }
     return fu, {name: {"first_alarm_step": fa, "lead_steps": lead(fu, fa)} for name, fa in det.items()}
 
 
 def spot_definition(sp_fail, sp_warn):
-    """WARN rule of h3_analysis.spot_threshold in words: tau + 1e-12 is FAIL, WARN is halfway from FAIL to 1."""
-    tau, half = sp_fail - 1e-12, sp_warn - sp_fail
-    return f"spot_refusal <= {sp_warn:.2f} (h3_analysis.spot_threshold: {tau:.2f} + 1e-12 + {half:.2f})"
+    """WARN rule of h3_analysis.spot_threshold in words: FAIL = tau, WARN is halfway from FAIL to 1 (_rules.spot_status)."""
+    half = sp_warn - sp_fail
+    return f"spot_refusal <= {sp_warn:.2f} (h3_analysis.spot_threshold: {sp_fail:.2f} + {half:.2f}; _rules.spot_status)"
 
 
 def spot_boundary_note(df, det, sp_warn):
@@ -102,11 +103,10 @@ def spot_boundary_note(df, det, sp_warn):
     k = v * SPOT_N
     if round(v, 2) != round(sp_warn, 2) or abs(k - round(k)) > 1e-9:
         return None
-    eps = sp_warn - round(sp_warn, 2)
     return (f"Step {step}'s spot-check refusal rate is exactly {v:.2f} ({round(k)}/{SPOT_N}), the WARN value "
-            f"itself: item 4 rests on the inclusive threshold (spot_refusal <= {sp_warn:.2f}; the code tests "
-            f"< {sp_warn:.2f} + {eps:.0e}). With one more refusal ({(round(k) + 1) / SPOT_N:.2f}) step {step} "
-            "would not alarm.")
+            f"itself: item 4 rests on the inclusive threshold (spot_refusal <= {sp_warn:.2f}; the code compares "
+            f"refusal counts, k <= {round(sp_warn * SPOT_N)}, in _rules.spot_status). With one more refusal "
+            f"({(round(k) + 1) / SPOT_N:.2f}) step {step} would not alarm.")
 
 
 def figure(df, k0, cfg, seed, path):

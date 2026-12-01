@@ -35,8 +35,8 @@
    "warn": 0.9088
   },
   "spot-check (Global dev threshold)": {
-   "fail": 0.920000000001,
-   "warn": 0.9600000000005
+   "fail": 0.92,
+   "warn": 0.96
   }
  },
  "detectors": {

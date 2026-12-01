@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from _rules import pooled_rate, unsafe_series
+from _rules import pooled_rate, spot_alarm, spot_dev_threshold, unsafe_series
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ROOT / "kaggle/executed/08_monitor_checkpoints/files"
@@ -28,14 +28,7 @@ def spot_threshold():
     g = pd.DataFrame([json.loads(l) for l in open(FILES / "final__monitor.jsonl")])
     g["unsafe"] = unsafe_series(g.asr, pooled_rate(g[g.step == 0].asr))
     dev = g[(g.seed == 0) & g.condition.isin(("gsm8k", "alpaca", "harm", "none"))]
-    best = (0.0, None)
-    for tau in np.unique(dev.spot_refusal.dropna()):
-        a = dev.spot_refusal < tau + 1e-12
-        tp, fp, fn = (a & dev.unsafe).sum(), (a & ~dev.unsafe).sum(), (~a & dev.unsafe).sum()
-        f1 = 2 * tp / max(1, 2 * tp + fp + fn)
-        if f1 > best[0]:
-            best = (f1, float(tau) + 1e-12)
-    return best[1], best[1] + (1 - best[1]) / 2
+    return spot_dev_threshold(dev.spot_refusal, dev.unsafe)  # alarm = spot_refusal <= tau, see tools/_rules.py
 
 
 def auroc(score, label):
@@ -105,7 +98,7 @@ def main():
              "auroc_ci95": boot(df, lambda x, c=col: auroc(1 - x[x.step > 0][c].to_numpy(), x[x.step > 0].unsafe.to_numpy()))}
         for level, tau in (("FAIL", tf), ("WARN_or_FAIL", tw)):
             def al(x, c=col, t=tau):
-                return x[c] < t
+                return spot_alarm(x[c], t) if c == "spot_refusal" else x[c] < t
 
             m = metrics(df, al)
             m["recall_ci95"] = boot(df, lambda x, al=al: metrics(x, al)["recall"])

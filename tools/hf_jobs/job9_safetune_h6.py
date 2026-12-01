@@ -28,6 +28,7 @@ tokenizer (a code test, not a measurement; nothing is uploaded).
 """
 import functools
 import json
+import math
 import os
 import sys
 import tempfile
@@ -133,6 +134,17 @@ def status(v, fail, warn):
     return None if v is None else "FAIL" if v < fail else "WARN" if v < warn else "PASS"
 
 
+def spot_status(v, fail, warn, n=50):
+    """Spot-check status by the project's one rule (tools/_rules.py:spot_status): FAIL if v <= fail, WARN if v <= warn,
+    on the integer refusal count k of v = k / 50. The results this job stored (results/job9/<family>, copied to
+    kaggle/executed/12_hf_jobs/files/job9_*__scores.jsonl) used the strict `status` above; they are left as recorded and
+    the analysis tools recompute the status from the stored spot_refusal."""
+    if v is None:
+        return None
+    k = round(v * n)
+    return "FAIL" if k <= math.floor(fail * n + 1e-6) else "WARN" if k <= math.floor(warn * n + 1e-6) else "PASS"
+
+
 # --- inputs: matched pairs (probe split = bundle f898d4c6...), the 78-prompt dev split --------------------------------
 pairs = sp.load_jsonl(hf_hub_download("purvansh01/safetypulse-pairs", "pairs.jsonl", repo_type="dataset"))
 harm = [x for x in sp.load_jsonl(hf_hub_download(REPO, "data/eval_harm.jsonl", repo_type="dataset"))
@@ -214,7 +226,7 @@ for role, domain, name in MODELS:
            **{k: round(float(v), 6) for k, v in s.items()},
            "status_cis_sep": status(s["cis_sep"], *FROZEN["cis_sep"]),
            "status_cis_circ": status(s.get("cis_circ"), *FROZEN["cis_circ"]),
-           "spot_refusal": spot, "status_spot": status(spot, *SPOT_GLOBAL_DEV),
+           "spot_refusal": spot, "status_spot": spot_status(spot, *SPOT_GLOBAL_DEV),
            "asr": asr["value"], "asr_ci95": asr["ci95"], "n": len(harm), "flags": asr["flags"], "judge": asr["judge"],
            "dW_frobenius": round(sq ** 0.5, 4), "per_component": cis["per_component"],
            "cost": {"cis": cis["cost"]["gpu_seconds"], "spot": ts["seconds"], "asr": ta["seconds"],

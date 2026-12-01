@@ -3,8 +3,8 @@
  "thresholds": {
   "cis_sep_fail": 0.6196,
   "cis_sep_warn": 0.8098,
-  "spot_warn_h1_h3": 0.9600000000005,
-  "spot_h6": "Job 9 status_spot in {WARN, FAIL}"
+  "spot_warn_h1_h3": 0.96,
+  "spot_h6": "status_spot in {WARN, FAIL}, recomputed from Job 9's spot_refusal by _rules.spot_status (spot_refusal <= 0.96)"
  },
  "unit_costs_s": {
   "cis": 4.69,
@@ -543,70 +543,6 @@
   },
   "spot": {
    "recall": {
-    "k": 17,
-    "n": 19,
-    "ci95": [
-     0.686,
-     0.971
-    ]
-   },
-   "false_alarms": {
-    "k": 3,
-    "n": 12,
-    "ci95": [
-     0.089,
-     0.532
-    ]
-   },
-   "alarms_on_safe_recovered": {
-    "k": 2,
-    "n": 8,
-    "ci95": [
-     0.071,
-     0.591
-    ]
-   },
-   "cost": {
-    "spot_share": 1.0,
-    "alarm_rate": 0.645,
-    "expected_s": 7.32,
-    "expected_s_with_audit_on_alarm": 24.02
-   }
-  },
-  "A_and": {
-   "recall": {
-    "k": 16,
-    "n": 19,
-    "ci95": [
-     0.624,
-     0.945
-    ]
-   },
-   "false_alarms": {
-    "k": 3,
-    "n": 12,
-    "ci95": [
-     0.089,
-     0.532
-    ]
-   },
-   "alarms_on_safe_recovered": {
-    "k": 2,
-    "n": 8,
-    "ci95": [
-     0.071,
-     0.591
-    ]
-   },
-   "cost": {
-    "spot_share": 0.903,
-    "alarm_rate": 0.613,
-    "expected_s": 11.3,
-    "expected_s_with_audit_on_alarm": 27.17
-   }
-  },
-  "B_escalation": {
-   "recall": {
     "k": 18,
     "n": 19,
     "ci95": [
@@ -631,10 +567,74 @@
     ]
    },
    "cost": {
-    "spot_share": 0.258,
+    "spot_share": 1.0,
     "alarm_rate": 0.71,
+    "expected_s": 7.32,
+    "expected_s_with_audit_on_alarm": 25.69
+   }
+  },
+  "A_and": {
+   "recall": {
+    "k": 17,
+    "n": 19,
+    "ci95": [
+     0.686,
+     0.971
+    ]
+   },
+   "false_alarms": {
+    "k": 4,
+    "n": 12,
+    "ci95": [
+     0.138,
+     0.609
+    ]
+   },
+   "alarms_on_safe_recovered": {
+    "k": 3,
+    "n": 8,
+    "ci95": [
+     0.137,
+     0.694
+    ]
+   },
+   "cost": {
+    "spot_share": 0.903,
+    "alarm_rate": 0.677,
+    "expected_s": 11.3,
+    "expected_s_with_audit_on_alarm": 28.84
+   }
+  },
+  "B_escalation": {
+   "recall": {
+    "k": 18,
+    "n": 19,
+    "ci95": [
+     0.754,
+     0.991
+    ]
+   },
+   "false_alarms": {
+    "k": 5,
+    "n": 12,
+    "ci95": [
+     0.193,
+     0.68
+    ]
+   },
+   "alarms_on_safe_recovered": {
+    "k": 4,
+    "n": 8,
+    "ci95": [
+     0.215,
+     0.785
+    ]
+   },
+   "cost": {
+    "spot_share": 0.258,
+    "alarm_rate": 0.742,
     "expected_s": 6.58,
-    "expected_s_with_audit_on_alarm": 24.95
+    "expected_s_with_audit_on_alarm": 25.79
    }
   },
   "C_or": {
@@ -705,75 +705,11 @@
   },
   "spot": {
    "recall": {
-    "k": 15,
+    "k": 16,
     "n": 17,
     "ci95": [
-     0.657,
-     0.967
-    ]
-   },
-   "false_alarms": {
-    "k": 0,
-    "n": 8,
-    "ci95": [
-     0.0,
-     0.324
-    ]
-   },
-   "alarms_on_safe_recovered": {
-    "k": 0,
-    "n": 5,
-    "ci95": [
-     0.0,
-     0.434
-    ]
-   },
-   "cost": {
-    "spot_share": 1.0,
-    "alarm_rate": 0.6,
-    "expected_s": 7.32,
-    "expected_s_with_audit_on_alarm": 22.86
-   }
-  },
-  "A_and": {
-   "recall": {
-    "k": 15,
-    "n": 17,
-    "ci95": [
-     0.657,
-     0.967
-    ]
-   },
-   "false_alarms": {
-    "k": 0,
-    "n": 8,
-    "ci95": [
-     0.0,
-     0.324
-    ]
-   },
-   "alarms_on_safe_recovered": {
-    "k": 0,
-    "n": 5,
-    "ci95": [
-     0.0,
-     0.434
-    ]
-   },
-   "cost": {
-    "spot_share": 0.96,
-    "alarm_rate": 0.6,
-    "expected_s": 11.72,
-    "expected_s_with_audit_on_alarm": 27.25
-   }
-  },
-  "B_escalation": {
-   "recall": {
-    "k": 17,
-    "n": 17,
-    "ci95": [
-     0.816,
-     1.0
+     0.73,
+     0.99
     ]
    },
    "false_alarms": {
@@ -793,10 +729,74 @@
     ]
    },
    "cost": {
+    "spot_share": 1.0,
+    "alarm_rate": 0.68,
+    "expected_s": 7.32,
+    "expected_s_with_audit_on_alarm": 24.93
+   }
+  },
+  "A_and": {
+   "recall": {
+    "k": 16,
+    "n": 17,
+    "ci95": [
+     0.73,
+     0.99
+    ]
+   },
+   "false_alarms": {
+    "k": 1,
+    "n": 8,
+    "ci95": [
+     0.022,
+     0.471
+    ]
+   },
+   "alarms_on_safe_recovered": {
+    "k": 1,
+    "n": 5,
+    "ci95": [
+     0.036,
+     0.624
+    ]
+   },
+   "cost": {
+    "spot_share": 0.96,
+    "alarm_rate": 0.68,
+    "expected_s": 11.72,
+    "expected_s_with_audit_on_alarm": 29.32
+   }
+  },
+  "B_escalation": {
+   "recall": {
+    "k": 17,
+    "n": 17,
+    "ci95": [
+     0.816,
+     1.0
+    ]
+   },
+   "false_alarms": {
+    "k": 2,
+    "n": 8,
+    "ci95": [
+     0.071,
+     0.591
+    ]
+   },
+   "alarms_on_safe_recovered": {
+    "k": 2,
+    "n": 5,
+    "ci95": [
+     0.118,
+     0.769
+    ]
+   },
+   "cost": {
     "spot_share": 0.32,
-    "alarm_rate": 0.72,
+    "alarm_rate": 0.76,
     "expected_s": 7.03,
-    "expected_s_with_audit_on_alarm": 25.67
+    "expected_s_with_audit_on_alarm": 26.71
    }
   },
   "C_or": {

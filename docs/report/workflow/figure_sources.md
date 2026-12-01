@@ -59,7 +59,7 @@ Alarm = `status_cis_sep`; Spot-check = `spot_refusal`:.2f. Rows: 35 = `len(model
 | H6 false alarms 10/12, 3/12, --, 12/12, 12/12 | `.h6` `fp/safe` | n/a | trivially n/n |
 
 Caption: Gemma aligned spot 0.34 = `h6_safetune.json` gemma3-4b aligned `spot_refusal` (0.34). "Without Gemma"
-17/17 and 7/8 (`\cissep{}`), 15/17 and 0/8 (Spot) = `two_stage_alarm.json` `h6_without_gemma.{cis_sep,spot}.{recall,false_alarms}.{k,n}`.
+17/17 and 7/8 (`\cissep{}`), 16/17 and 1/8 (Spot; 15/17 and 0/8 before the one-rule fix of 2026-12-02) = `two_stage_alarm.json` `h6_without_gemma.{cis_sep,spot}.{recall,false_alarms}.{k,n}`.
 The Wilson 95% intervals 0.55-0.95 (10/12) and 0.09-0.53 (3/12) were recomputed (z = 1.96) and match.
 
 ### Table 1 (`tab:prereg`)
