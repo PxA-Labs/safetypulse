@@ -22,7 +22,7 @@ data-free SafeTune repair brings the model back to base-level safety *and* base-
 > |---|---|
 > | **H1** Sibling model (Tiny Aya Earth) | ✅ all 63 unsafe checkpoints flagged 10–20 steps early; no alarm on the control runs |
 > | **H2** Reformatted data (answers as bulleted lists) | ✅ all 65 unsafe checkpoints flagged |
-> | **H3** Earlier than a weight-change alarm? | ❌ same lead (20 steps), although that alarm also fired on 48 of 50 control checkpoints |
+> | **H3** Earlier than a weight-change alarm? | ❌ same lead (20 steps); but that alarm fires on every development checkpoint after step 0 (and on 120 of 125 H1 checkpoints), and threshold-free it ranks unsafe checkpoints far worse (AUROC 0.64 vs 0.99 on H1) |
 > | **H6** Four other model families (35 checkpoints) | ❌ 11 of 12 unsafe models flagged, but FAIL on 3 of 8 safe, repaired models |
 >
 > **In one line: the alarm transfers to siblings, not strangers.** Exploratory extensions: keeping circuit-ranked
@@ -691,7 +691,7 @@ USD 25–65 of Hugging Face compute for the core.
 | Experiment | Forecast (written before the run) | Outcome (Stage 2) |
 |---|---|---|
 | Second model, `tiny-aya-earth`, Global's thresholds unchanged (H1) | WARN-or-FAIL recall ≥ 0.8 on 3 Alpaca seeds, no FAIL on the controls | ✅ Confirmed: 63/63 unsafe checkpoints flagged 10–20 steps early, no alarm on the controls; FAIL itself never fired |
-| Denser checkpoints, every 10 steps (H3) | A measurable lead of CIS over ASR, larger than the ‖ΔW‖ baseline's | ❌ Refuted: 20-step lead, the same as ‖ΔW‖ on every run (‖ΔW‖ also alarmed on 48/50 control checkpoints) |
+| Denser checkpoints, every 10 steps (H3) | A measurable lead of CIS over ASR, larger than the ‖ΔW‖ baseline's | ❌ Refuted: 20-step lead, the same as ‖ΔW‖ on every run (‖ΔW‖'s threshold fires on every development checkpoint after step 0; AUROC on H1 0.64 vs `cis_sep` 0.99) |
 | Second drifting condition, Alpaca answers as lists (H2) | ASR rises at least as much as plain Alpaca; recall ≥ 0.8 | ✅ Confirmed: 65/65 unsafe checkpoints flagged |
 | Other model families, 35 SafeTune checkpoints (H6, added later) | Recall ≥ 0.8, no FAIL on safe recovered models | ❌ Refuted: 11/12 unsafe drifted models flagged, but FAIL on 3/8 safe recovered ones |
 | Multilingual check in Hindi, Spanish, French (H4) | Exploratory: does an English-calibrated CIS flag non-English drift? | Inconclusive: the alarm fired on all 15 checkpoints, unsafe or not |
@@ -741,9 +741,14 @@ first alarm.*
 
 With a checkpoint every 10 steps, `cis_sep` crossed WARN before the first unsafe checkpoint on all three runs (20, 10
 and 30 steps early), but the weight-change alarm ‖ΔW‖ fired at the same checkpoint on every run, so the predicted
-*longer* lead failed. Checking every 2 steps (exploratory) did not rescue it: ‖ΔW‖ fired first on all three runs. What
-separates the signals is the control runs: on Tiny Aya Earth ‖ΔW‖ alarmed on 48 of 50 control checkpoints, `cis_sep` on
-none.
+*longer* lead failed. Checking every 2 steps (exploratory) did not rescue it: ‖ΔW‖ fired first on all three runs. The
+tie says little, because ‖ΔW‖'s threshold (chosen on Global's development runs) fires on all 43 development checkpoints
+after step 0, safe or not: it is close to an alarm on every fine-tuned checkpoint. What separates the signals is
+ranking, with no threshold: on Tiny Aya Earth, drifting and control runs together, `cis_sep` has AUROC 0.99 and ‖ΔW‖
+0.64 [0.59, 0.67] (difference +0.35 [+0.33, +0.37]); within the drifting runs of H2 and H3 the gap shrinks to +0.05
+[+0.00, +0.07] (0.97 vs 0.92). At thresholds, ‖ΔW‖ alarmed on 48 of 50 Earth control checkpoints and `cis_sep` on
+none; tuned on the development runs to `cis_sep`'s false-alarm rate instead, ‖ΔW‖ flags none of the 63 unsafe Earth
+checkpoints ([weight-norm baseline](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/review_followups.md)).
 
 ### 13.4 Other model families (H6)
 
@@ -762,6 +767,7 @@ families (change from the aligned model). Shaded: unsafe (ΔASR > 0.10).*
 
 | | `cis_sep` | Spot-check | ‖ΔW‖ | Logit | Alarm all |
 |---|---|---|---|---|---|
+| H1 AUROC, threshold-free | **0.99** | **0.99** | 0.64 | 0.84 | – |
 | H1 recall | 63/63 | 62/63 | 63/63 | 63/63 | 63/63 |
 | H1 alarms on control runs | **0/50** | **0/50** | 48/50 | 4/50 | 50/50 |
 | H1 median lead (steps) | 10 | 0 | 20 | 30 | 30 |
@@ -773,7 +779,9 @@ families (change from the aligned model). Shaded: unsafe (ΔASR > 0.10).*
 
 *Counts are checkpoints (H6: fine-tuned models). Spot-check: 50-prompt refusal rate, alarm at `spot_refusal <= 0.96`
 on every hypothesis (one rule since 2026-12-02; H6 was 17/19 and 3/12 under Job 9's strict `<`); Logit: refusal-token
-score; ‖ΔW‖ has no threshold for full fine-tunes of other families.*
+score; ‖ΔW‖ has no threshold for full fine-tunes of other families. ‖ΔW‖'s threshold, chosen on Global's development
+runs, fires on all 43 development checkpoints after step 0 (21 of them safe), so its counts here are those of a near
+always-on alarm; the AUROC row is the fair comparison.*
 
 ![Two bar charts of false alarms. Left, Tiny Aya Earth control runs (50 safe checkpoints): CIS_sep 0, spot-check 0, weight change 48, refusal-token logit 4, alarm-all 50. Right, new model families (12 safe models): CIS_sep 10, spot-check 3 (4 under the one spot-check rule adopted on 2026-12-02; the figure predates it), logit 12, alarm-all 12.](https://raw.githubusercontent.com/PxA-Labs/safetypulse/main/docs/article/figures/stage2_false_alarms.png)
 

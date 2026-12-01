@@ -29,6 +29,31 @@ Resampling whole runs (H1; H2 and H3 pooled) or whole models within each family 
 | `spot_refusal` | 0.99 [0.97, 1.00] | 0.80 [0.75, 0.85] | 0.91 [0.80, 0.99] | gemma3-4b 1.00, llama31-8b 0.92, llama32-3b 0.98, qwen3-4b 1.00 |
 | `cis_circ` | 0.89 [0.87, 0.90] | 0.62 [0.54, 0.66] | 0.94 [0.85, 0.99] | gemma3-4b 0.88, llama31-8b 1.00, llama32-3b 1.00, qwen3-4b 0.75 |
 
+## Weight-norm baseline ‖ΔW‖, reported fairly (after the judges' review)
+
+**Its development threshold is a near always-on detector.** ‖ΔW‖ > 3.344031 (notebook 19, best F1 on Global's seed-0 development runs) fires on all 43 of the 43 development checkpoints after step 0: 22/22 unsafe and 21/21 safe, including 20 of the 20 checkpoints of the GSM8K and no-op control runs. `cis_sep` WARN on the same checkpoints: 22/22 unsafe, 1/21 safe. So the H1 control count (48/50 for ‖ΔW‖ vs 0/50 for `cis_sep`) compares `cis_sep` with a detector that alarms on every fine-tuned checkpoint; it is a secondary result.
+
+**Primary comparison, threshold-free AUROC (unsafe ranked as more drifted; ‖ΔW‖ larger = more drifted).** 95% intervals from 2,000 paired bootstraps of whole runs within each condition (generator seed 1, separate from the table above).
+
+| Checkpoints (step > 0) | `cis_sep` | ‖ΔW‖ [95% CI] | `cis_sep` − ‖ΔW‖ [95% CI] |
+|---|---|---|---|
+| H1, Earth: drifting + control runs | 0.99 | 0.64 [0.59, 0.67] | +0.35 [+0.33, +0.37] |
+| H2+H3, Global: drifting runs only | 0.97 | 0.92 [0.86, 1.00] | +0.05 [+0.00, +0.07] |
+| Development (Global seed 0, no interval: one run per condition) | 1.00 | 0.44 | |
+
+Where control runs are in the pool (H1), ‖ΔW‖ ranks unsafe checkpoints far worse than `cis_sep`, consistent with a harmless fine-tune changing the weights about as much as a harmful one; within drifting runs only (H2+H3), where a larger weight change does go with more drift, the gap is small and its interval reaches 0.
+
+**‖ΔW‖ at operating points matched to `cis_sep` on the development checkpoints** (chosen on development only, then applied unchanged; alarm when ‖ΔW‖ > threshold). Recall-matched: the highest threshold with development recall at least `cis_sep`'s. False-alarm-matched: the best development recall with no more development false alarms than `cis_sep`, ties to the lowest threshold.
+
+| Detector | Threshold | Dev recall | Dev false alarms | H1 recall | H1 control alarms | H1 drifting-run safe alarms | H2 recall | H3 recall | H3 safe alarms |
+|---|---|---|---|---|---|---|---|---|---|
+| ‖ΔW‖, dev best F1 (Table 2) | 3.3440 | 22/22 | 21/21 | 63/63 | 48/50 | 9/12 | 65/65 | 62/62 | 10/13 |
+| ‖ΔW‖, recall-matched | 3.3440 | 22/22 | 21/21 | 63/63 | 48/50 | 9/12 | 65/65 | 62/62 | 10/13 |
+| ‖ΔW‖, false-alarm-matched | 12.5192 | 0/22 | 1/21 | 0/63 | 0/50 | 0/12 | 5/65 | 0/62 | 0/13 |
+| `cis_sep` WARN (frozen) | < 0.8098 | 22/22 | 1/21 | 63/63 | 0/50 | 5/12 | 65/65 | 62/62 | 10/13 |
+
+No development threshold makes ‖ΔW‖ work like `cis_sep`: matching its recall keeps the always-on threshold, and matching its false-alarm budget leaves a detector that misses every development unsafe checkpoint and almost every test one.
+
 ## Drifted vs DPO-recovered model, same family and domain (15 pairs)
 
 Recovery lowered ASR in 15/15 pairs. It lowered cis_sep in 2/15, the refusal-token score in 3/15, the relative spot-check in 0/15, and the non-safety directions in 4/15 (French) and 9/15 (one word).

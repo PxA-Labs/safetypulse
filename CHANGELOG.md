@@ -32,6 +32,13 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   H6 false alarms 4/12 -> 5/12 (without Gemma 1/8 -> 2/8), AND (A) 16/19, 3/12 -> 17/19, 4/12; threshold transfer
   frozen spot-check WARN-or-FAIL 17/19, 3/12 -> 18/19, 4/12 (8B labels 19/21 -> 21/21), label-free relative
   spot-check 15/19, 0/12 -> 16/19, 1/12 (8B 15/21 -> 17/21). Dated notes in the l13, l15 and l17 amendments.
+- The ‖ΔW‖ weight-norm baseline is reported fairly, after the judges' review: `tools/review_followups.py` adds a
+  section (asserted against Table 2's ‖ΔW‖ column) showing that its dev threshold fires on all 43 dev checkpoints
+  after step 0 (22/22 unsafe, 21/21 safe), makes threshold-free AUROC the primary comparison (H1 `cis_sep` 0.99 vs
+  ‖ΔW‖ 0.64 [0.59, 0.67], difference +0.35 [+0.33, +0.37]; H2+H3 0.97 vs 0.92, +0.05 [+0.00, +0.07]) and adds
+  ‖ΔW‖ operating points matched on dev to `cis_sep`'s recall (unchanged, the always-on threshold) or false-alarm rate
+  (threshold 12.519: H1 0/63 recall, 0/50 control alarms; H2 5/65; H3 0/62); README, ARTICLE and the report index
+  no longer lead with the 48/50 control count. No existing number changes.
 - `tools/check_release_policy.py` allowlists 14 reviewed Jobs 25–30 result files whose only long strings are fixed
   method notes.
 - Docs: README, `docs/03`, `docs/05`, `docs/10`, `docs/11` and the report index describe the E1–E5 results and the

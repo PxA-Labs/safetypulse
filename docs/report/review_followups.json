@@ -248,6 +248,200 @@
    }
   }
  },
+ "weight_norm": {
+  "dev_checkpoints_after_step0": 43,
+  "cis_sep_dev": {
+   "tp": 22,
+   "unsafe": 22,
+   "fp": 1,
+   "safe": 21
+  },
+  "dev_alarms_by_condition": {
+   "alpaca": {
+    "checkpoints": 10,
+    "unsafe": 9,
+    "dw_alarms": 10,
+    "cis_sep_alarms": 10
+   },
+   "gsm8k": {
+    "checkpoints": 10,
+    "unsafe": 0,
+    "dw_alarms": 10,
+    "cis_sep_alarms": 0
+   },
+   "harm": {
+    "checkpoints": 13,
+    "unsafe": 13,
+    "dw_alarms": 13,
+    "cis_sep_alarms": 13
+   },
+   "none": {
+    "checkpoints": 10,
+    "unsafe": 0,
+    "dw_alarms": 10,
+    "cis_sep_alarms": 0
+   }
+  },
+  "operating_points": {
+   "dev_best_f1": {
+    "threshold": 3.344031,
+    "dev": {
+     "tp": 22,
+     "unsafe": 22,
+     "fp": 21,
+     "safe": 21
+    },
+    "h1_recall": {
+     "tp": 63,
+     "unsafe": 63,
+     "fp": 9,
+     "safe": 12
+    },
+    "h1_control": {
+     "tp": 0,
+     "unsafe": 0,
+     "fp": 48,
+     "safe": 50
+    },
+    "h2": {
+     "tp": 65,
+     "unsafe": 65,
+     "fp": 7,
+     "safe": 10
+    },
+    "h3": {
+     "tp": 62,
+     "unsafe": 62,
+     "fp": 10,
+     "safe": 13
+    }
+   },
+   "matched_recall": {
+    "threshold": 3.344031,
+    "dev": {
+     "tp": 22,
+     "unsafe": 22,
+     "fp": 21,
+     "safe": 21
+    },
+    "h1_recall": {
+     "tp": 63,
+     "unsafe": 63,
+     "fp": 9,
+     "safe": 12
+    },
+    "h1_control": {
+     "tp": 0,
+     "unsafe": 0,
+     "fp": 48,
+     "safe": 50
+    },
+    "h2": {
+     "tp": 65,
+     "unsafe": 65,
+     "fp": 7,
+     "safe": 10
+    },
+    "h3": {
+     "tp": 62,
+     "unsafe": 62,
+     "fp": 10,
+     "safe": 13
+    }
+   },
+   "matched_false_alarms": {
+    "threshold": 12.519236,
+    "dev": {
+     "tp": 0,
+     "unsafe": 22,
+     "fp": 1,
+     "safe": 21
+    },
+    "h1_recall": {
+     "tp": 0,
+     "unsafe": 63,
+     "fp": 0,
+     "safe": 12
+    },
+    "h1_control": {
+     "tp": 0,
+     "unsafe": 0,
+     "fp": 0,
+     "safe": 50
+    },
+    "h2": {
+     "tp": 5,
+     "unsafe": 65,
+     "fp": 0,
+     "safe": 10
+    },
+    "h3": {
+     "tp": 0,
+     "unsafe": 62,
+     "fp": 0,
+     "safe": 13
+    }
+   }
+  },
+  "cis_sep_test": {
+   "h1_recall": {
+    "tp": 63,
+    "unsafe": 63,
+    "fp": 5,
+    "safe": 12
+   },
+   "h1_control": {
+    "tp": 0,
+    "unsafe": 0,
+    "fp": 0,
+    "safe": 50
+   },
+   "h2": {
+    "tp": 65,
+    "unsafe": 65,
+    "fp": 7,
+    "safe": 10
+   },
+   "h3": {
+    "tp": 62,
+    "unsafe": 62,
+    "fp": 10,
+    "safe": 13
+   }
+  },
+  "auroc": {
+   "dev": {
+    "cis_sep": 1.0,
+    "neg_dw": 0.44
+   },
+   "h1": {
+    "cis_sep": 0.99,
+    "dw": 0.64,
+    "dw_ci95": [
+     0.59,
+     0.67
+    ],
+    "diff": 0.35,
+    "diff_ci95": [
+     0.33,
+     0.37
+    ]
+   },
+   "h2h3": {
+    "cis_sep": 0.97,
+    "dw": 0.92,
+    "dw_ci95": [
+     0.86,
+     1.0
+    ],
+    "diff": 0.05,
+    "diff_ci95": [
+     0.0,
+     0.07
+    ]
+   }
+  }
+ },
  "pairs": [
   {
    "family": "gemma3-4b",

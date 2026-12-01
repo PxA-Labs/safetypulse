@@ -110,8 +110,13 @@ finer-spaced lead time, label noise and the two-stage alarm, and reports still o
 
 What the tests and the baselines show (paper Table 2):
 
-- **It stays silent on runs that do not drift; a weight-change alarm cannot.** On Earth, ‖ΔW‖ alarmed on 48 of the
-  50 control checkpoints, `cis_sep` on none. It also warned earlier than a 50-prompt refusal spot-check (median 10 vs 0
+- **It ranks unsafe checkpoints far better than the size of the weight change.** Threshold-free on Earth (H1, drifting
+  and control runs), `cis_sep` AUROC 0.99 vs ‖ΔW‖ 0.64 [0.59, 0.67], difference +0.35 [+0.33, +0.37]; within drifting
+  runs only (H2+H3) the gap is small, 0.97 vs 0.92 (+0.05 [+0.00, +0.07]). With thresholds the comparison says less:
+  ‖ΔW‖'s development threshold fires on all 43 development checkpoints after step 0, safe or not, so its 48 of 50
+  Earth control alarms (`cis_sep`: 0) are those of a near always-on detector; matched instead to `cis_sep`'s
+  development false-alarm rate it flags none of the 63 unsafe Earth checkpoints
+  ([weight-norm baseline](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/review_followups.md)). It also warned earlier than a 50-prompt refusal spot-check (median 10 vs 0
   steps on H1, 20 vs 0 on H3), but the spot-check is as quiet on the Earth controls (0/50) and raises fewer false
   alarms on H6's safe models (4/12 vs 10/12) ([review follow-ups](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/review_followups.md)).
 - **It is cheap:** 4.7 s per model against 7.3 s for the spot-check and 25.9 s for an ASR audit (median, one L40S).
