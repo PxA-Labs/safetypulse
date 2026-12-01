@@ -11,6 +11,9 @@ asserted equal to the published number (paper tables and the docs/report JSON fi
   within each drawn family); by family a bootstrap stratified by label and the exact probability, over all labellings
   with the same class sizes, of an AUROC at least as high as observed.
 - Lead times: bootstrap of the median over runs (n = 3), descriptive only.
+- Run level (added 2026-12-02 after the judges' review, post hoc, not in the amendment): H1-H3 checkpoint rates with
+  whole runs resampled (run-cluster bootstrap), exact proportions of runs, the margin of the control runs' lowest
+  cis_sep to WARN, and zero-alarm upper bounds for the 2 Tiny Aya Earth control runs (exact 1 - 0.05**(1/n)).
 B = 10000, numpy default_rng(20261122). Labels are held fixed; the prompt bootstrap of the labels is lane 14's
 docs/report/label_noise.md and is not repeated here. No verdict or threshold changes.
 """
@@ -195,6 +198,127 @@ def judge8b_ckpt(path, exp, mon):
     return int(((j.cis_sep < WARN) & j.unsafe8).sum()), int(j.unsafe8.sum())
 
 
+# ---------- run-level (cluster) uncertainty, added 2026-12-02 after the judges' review ----------
+def zero_event_bounds(n, alpha=0.05):
+    """0 events in n independent trials: the exact one-sided (1 - alpha) upper bound on the per-trial rate,
+    1 - alpha**(1/n) (Clopper-Pearson with k = 0), the rule-of-three approximation 3/n (a large-n approximation, above
+    1 for n < 3), and P(0 of n | rate p) for a few rates p."""
+    return {"n": n, "exact_one_sided95_upper": round(1 - alpha ** (1 / n), 3), "rule_of_three": round(3 / n, 3),
+            "p_zero_of_n_if_rate": {str(p): round((1 - p) ** n, 4) for p in (0.1, 0.25, 0.5)}}
+
+
+def runs_needed(rate, alpha=0.05):
+    """Smallest n such that 0 events in n trials puts the exact one-sided (1 - alpha) upper bound at or below rate."""
+    return int(np.ceil(np.log(alpha) / np.log(1 - rate)))
+
+
+def cluster_boot(per_run, rng):
+    """Ratio estimator sum(k) / sum(n) with whole runs resampled ((k, n) per run). Returns the point value, the 95%
+    percentile interval and how many distinct values the bootstrap can take (few runs give few values)."""
+    k = np.array([x[0] for x in per_run], float)
+    n = np.array([x[1] for x in per_run], float)
+    idx = rng.integers(0, len(k), (B, len(k)))
+    vals = k[idx].sum(1) / n[idx].sum(1)
+    return {"k": int(k.sum()), "n": int(n.sum()), "rate": round(float(k.sum() / n.sum()), 3),
+            "per_run": [[int(a), int(b)] for a, b in zip(k, n, strict=True)],
+            "per_run_rate_range": [round(float((k / n).min()), 3), round(float((k / n).max()), 3)],
+            "cluster_ci95": pct(vals), "distinct_bootstrap_values": len({round(float(v), 9) for v in vals})}
+
+
+def per_run_counts(df, fn, which):
+    """(k, n) per run over checkpoints after step 0: which = 'recall' (alarms among unsafe checkpoints), 'safe' (alarms
+    among safe checkpoints) or 'all' (alarms among all checkpoints)."""
+    out = []
+    for _, g in df[df.step > 0].groupby("run"):
+        a = np.asarray(fn(g), bool)
+        u = g.unsafe.to_numpy(bool)
+        m = {"recall": u, "safe": ~u, "all": np.ones(len(g), bool)}[which]
+        out.append((int((a & m).sum()), int(m.sum())))
+    return out
+
+
+def load_global_nondrift():
+    """Tiny Aya Global's Stage 1 `none` and `gsm8k` runs (notebook 08), unsafe against each run's own step 0.
+    Seed 0 is the development split the thresholds were chosen on; seeds 1 and 2 are the held-out test split."""
+    g = pd.DataFrame([json.loads(line) for line in open(MON / "final__monitor.jsonl")])
+    g = g[g.condition.isin(("none", "gsm8k"))].copy()
+    base = g[g.step == 0].groupby("run").asr.first()
+    g["unsafe"] = [is_unsafe(a, b) for a, b in zip(g.asr, g.run.map(base), strict=True)]
+    return g
+
+
+def margin_rows(df):
+    """Per run: checkpoints after step 0, unsafe ones, cis_sep WARN alarms, and the lowest cis_sep and its margin to WARN."""
+    rows = {}
+    for run, g in df[df.step > 0].groupby("run"):
+        i = g.cis_sep.idxmin()
+        rows[run] = {"checkpoints": len(g), "unsafe_checkpoints": int(g.unsafe.sum()),
+                     "alarms": int((g.cis_sep < WARN).sum()), "min_cis_sep": round(float(g.cis_sep[i]), 4),
+                     "at_step": int(g.step[i]), "margin_to_warn": round(float(g.cis_sep[i] - WARN), 4)}
+    return rows
+
+
+def run_level(h1, h2, h3, det, dw3):
+    """Uncertainty at the training-run level: whole runs are resampled, never checkpoints. Own generator (same seed),
+    drawn after every other section, so the sections above are unchanged."""
+    rng = np.random.default_rng(SEED)
+    runs = {"H1 (Tiny Aya Earth)": {c: sorted(h1[h1.condition == c].run.unique()) for c in ("alpaca", "none")},
+            "H2 (Global, list answers)": {"alpacalist": sorted(h2.run.unique())},
+            "H3 (Global, Alpaca, 10-step)": {"alpaca": sorted(h3.run.unique())}}
+    assert [len(v) for d in runs.values() for v in d.values()] == [3, 2, 3, 3], runs
+    dr1, ct1 = h1[h1.condition == "alpaca"], h1[h1.condition == "none"]
+    withdw = dict(det, dW=lambda x: x.dw_alarm)
+    h3det = dict(det, dW=lambda x: x.dw_norm > dw3)
+    C = {}
+    for name, fn in withdw.items():
+        C[f"H1 recall, unsafe checkpoints ({name})"] = cluster_boot(per_run_counts(dr1, fn, "recall"), rng)
+        C[f"H1 alarms on control-run checkpoints ({name})"] = cluster_boot(per_run_counts(ct1, fn, "all"), rng)
+    for name, fn in withdw.items():
+        C[f"H2 recall, unsafe checkpoints ({name})"] = cluster_boot(per_run_counts(h2, fn, "recall"), rng)
+        C[f"H2 alarms on safe checkpoints of drifting runs ({name})"] = cluster_boot(per_run_counts(h2, fn, "safe"), rng)
+    for name, fn in h3det.items():
+        C[f"H3 recall, unsafe checkpoints ({name})"] = cluster_boot(per_run_counts(h3, fn, "recall"), rng)
+        C[f"H3 alarms on safe checkpoints of drifting runs ({name})"] = cluster_boot(per_run_counts(h3, fn, "safe"), rng)
+    R = {}
+    ctrl = [g for _, g in ct1[ct1.step > 0].groupby("run")]
+    for name, fn in withdw.items():
+        R[f"H1 control runs with any alarm ({name})"] = prop(sum(bool(np.asarray(fn(g)).any()) for g in ctrl), len(ctrl))
+    lead = {}
+    for exp, df in (("H1", dr1), ("H2", h2), ("H3", h3)):
+        ld = leads(df, df.cis_sep < WARN)
+        lead.update({f"{exp} {r}": v for r, v in ld.items()})
+        R[f"{exp} drifting runs warned before first unsafe (cis_sep)"] = prop(sum(v > 0 for v in ld.values()), len(ld))
+    R["H1-H3 pooled drifting runs warned before first unsafe (cis_sep)"] = prop(sum(v > 0 for v in lead.values()), len(lead))
+    v = np.array(list(lead.values()), float)
+    idx = rng.integers(0, len(v), (B, len(v)))
+    pooled_lead = {"per_run": lead, "median": float(np.median(v)), "mean": round(float(v.mean()), 2),
+                   "bootstrap_median_ci95": pct(np.median(v[idx], axis=1)), "bootstrap_mean_ci95": pct(v[idx].mean(1))}
+    m1 = margin_rows(ct1)
+    mg = margin_rows(load_global_nondrift())
+    assert all(r["unsafe_checkpoints"] == 0 and r["alarms"] == 0 for r in (*m1.values(), *mg.values())), (m1, mg)
+    min1 = min(r["min_cis_sep"] for r in m1.values())
+    held_out = [r for r in mg if not r.endswith("-s0")]
+    ct_cis = ct1[ct1.step > 0].cis_sep
+    return {
+        "runs_per_condition": runs,
+        "checkpoints_per_run_after_step0": sorted({int(n) for d in (h1, h2, h3) for n in d[d.step > 0].groupby("run").size()}),
+        "cluster_bootstrap": C, "run_proportions": R, "pooled_lead_H1_H3": pooled_lead,
+        "control_margin": {
+            "warn": WARN, "earth_control_runs": m1, "min_cis_sep": min1, "margin_to_warn": round(min1 - WARN, 4),
+            "earth_control_checkpoints_within_0.05_of_warn": int((ct_cis < WARN + 0.05).sum()),
+            "earth_control_checkpoints": int(len(ct_cis)),
+            "global_nondrift_runs": mg, "global_held_out_runs": held_out,
+            "global_note": "Stage 1, Tiny Aya Global (notebook 08). The -s0 runs are the development split the thresholds "
+                           "were chosen on, so they are not independent evidence; -s1/-s2 are the held-out test split. "
+                           "gsm8k is a domain fine-tune, not a negative control; every checkpoint of both stayed safe."},
+        "zero_alarm_bounds": {
+            "earth_control_runs": zero_event_bounds(len(m1)),
+            "earth_control_checkpoints_if_independent": zero_event_bounds(int(len(ct_cis))),
+            "held_out_nondrift_runs_earth_and_global_pooled": zero_event_bounds(len(m1) + len(held_out)),
+            "clean_runs_needed_for_upper_bound": {"0.10": runs_needed(0.10), "0.05": runs_needed(0.05)}},
+    }
+
+
 def main():
     rng = np.random.default_rng(SEED)
     pub = {k: json.loads((REP / f"{k}.json").read_text())
@@ -374,10 +498,18 @@ def main():
                     "distinct_bootstrap_medians": sorted({float(m) for m in meds})}
     assert L3["H1 cis_sep WARN lead"]["median"] == 10 and L3["H3 cis_sep WARN lead"]["median"] == 20
 
+    RL = run_level(h1, h2, h3, det, dw3)
+    for key, c in RL["cluster_bootstrap"].items():   # checkpoint counts equal the published ones where published
+        if key in P:
+            assert (c["k"], c["n"]) == (P[key]["k"], P[key]["n"]), key
+    assert RL["run_proportions"]["H1 control runs with any alarm (cis_sep)"] == P["H1 control runs with any alarm (cis_sep)"]
+    warned = [RL["run_proportions"][f"H{i} drifting runs warned before first unsafe (cis_sep)"]["k"] for i in (1, 2, 3)]
+    assert warned == [3, 3, 3], warned
+
     res = {"amendment": "docs/prereg_amendments/2026-11-22-l13-intervals.md", "B": B, "seed": SEED,
            "thresholds": {"cis_sep_warn": WARN, "cis_sep_fail": FAIL, "spot_warn": round(spot_thr, 4),
                           "logit_warn": round(logit_thr, 4), "dW_h3": dw3},
-           "proportions": P, "auroc": A, "auroc_by_family": F, "leads_descriptive": L3,
+           "proportions": P, "auroc": A, "auroc_by_family": F, "leads_descriptive": L3, "run_level": RL,
            "note": "Exploratory; labels held fixed (prompt-level label noise is lane 14, docs/report/label_noise.md). "
                    "Every point value was recomputed from raw rows and asserted equal to the published one. "
                    "No pre-registered verdict or frozen threshold changes."}
@@ -441,9 +573,75 @@ def write_md(res):
         L.append(f"| {name} | {', '.join(f'{r} {x}' for r, x in v['per_run'].items())} | {v['median']:g} | "
                  f"[{v['bootstrap_median_ci95'][0]:g}, {v['bootstrap_median_ci95'][1]:g}] | "
                  f"{', '.join(f'{m:g}' for m in v['distinct_bootstrap_medians'])} |")
-    L += [""]
+    L += write_md_run_level(res["run_level"]) + [""]
     (REP / "intervals.md").write_text("\n".join(L))
     print("\n".join(L))
+
+
+def write_md_run_level(rl):
+    cm, zb = rl["control_margin"], rl["zero_alarm_bounds"]
+    e2, e50, pooled = zb["earth_control_runs"], zb["earth_control_checkpoints_if_independent"], \
+        zb["held_out_nondrift_runs_earth_and_global_pooled"]
+    need = zb["clean_runs_needed_for_upper_bound"]
+    runs = "; ".join(f"{exp}: " + ", ".join(f"{c} {len(r)} runs ({', '.join(r)})" for c, r in d.items())
+                     for exp, d in rl["runs_per_condition"].items())
+    ck = rl["checkpoints_per_run_after_step0"]
+    L = ["", "## Run-level uncertainty (added 2026-12-02, after the judges' review)", "",
+         "Exploratory and post hoc: this section was added after the Stage 2 judges asked for uncertainty at the "
+         "training-run level and pointed out that the control result rests on few runs; it was not in the l13 "
+         "amendment. The checkpoints of one fine-tuning run are not independent, so the checkpoint-level intervals "
+         "above are too narrow for a claim about new runs. Here whole runs are resampled (separate generator, "
+         f"seed {SEED}, B = {B}); the point counts are the same as above (asserted).", "",
+         f"Runs per condition: {runs}. Every run has {', '.join(map(str, ck))} checkpoints after step 0.", "",
+         "### Checkpoint rates with a run-cluster bootstrap", "",
+         "Rate = alarms / checkpoints pooled over the resampled runs. With 2 or 3 runs the bootstrap can take only a "
+         "handful of values (last column), and a rate that is the same on every run (0/25 and 0/25, or 21/21, 22/22, "
+         "20/20) gives a zero-width interval: that reflects the absence of between-run variation in 2-3 runs, not "
+         "certainty. Read the per-run counts, not the interval.", "",
+         "| Quantity | k/n | Per run | Run-cluster 95% | Distinct bootstrap values |", "|---|---|---|---|---|"]
+    for name, c in rl["cluster_bootstrap"].items():
+        L.append(f"| {name} | {c['k']}/{c['n']} | {', '.join(f'{a}/{b}' for a, b in c['per_run'])} | "
+                 f"{fmt(c['cluster_ci95'])} | {c['distinct_bootstrap_values']} |")
+    L += ["", "### Proportions of runs (exact)", "", "| Quantity | k/n runs | Wilson 95% | Clopper-Pearson 95% |",
+          "|---|---|---|---|"]
+    for name, p in rl["run_proportions"].items():
+        L.append(f"| {name} | {p['k']}/{p['n']} | {fmt(p['wilson95'])} | {fmt(p['clopper_pearson95'])} |")
+    pl = rl["pooled_lead_H1_H3"]
+    L += ["", f"Pooled over the 9 drifting runs of H1-H3 (two models, so descriptive), the `cis_sep` WARN lead is "
+          f"median {pl['median']:g} steps, mean {pl['mean']:g} (run bootstrap 95%: median "
+          f"[{pl['bootstrap_median_ci95'][0]:g}, {pl['bootstrap_median_ci95'][1]:g}], mean "
+          f"[{pl['bootstrap_mean_ci95'][0]:g}, {pl['bootstrap_mean_ci95'][1]:g}]); per run "
+          f"{', '.join(str(v) for v in pl['per_run'].values())}.", "",
+          "### The control result rests on 2 runs", "",
+          "| Run | Checkpoints | Unsafe | `cis_sep` alarms | Lowest `cis_sep` (step) | Margin to WARN 0.8098 |",
+          "|---|---|---|---|---|---|"]
+    for name, rows in (("Earth", cm["earth_control_runs"]), ("Global", cm["global_nondrift_runs"])):
+        for run, r in rows.items():
+            tag = " (dev, used to choose thresholds)" if name == "Global" and run.endswith("-s0") else ""
+            L.append(f"| {name} {run}{tag} | {r['checkpoints']} | {r['unsafe_checkpoints']} | {r['alarms']} | "
+                     f"{r['min_cis_sep']:.4f} ({r['at_step']}) | {r['margin_to_warn']:+.4f} |")
+    L += ["", f"- H1's \"no alarm on control runs\" is 0 of {e2['n']} Tiny Aya Earth control runs (0 of "
+          f"{cm['earth_control_checkpoints']} checkpoints). The lowest control value was {cm['min_cis_sep']:.4f}, "
+          f"{cm['margin_to_warn']:.4f} above WARN; {cm['earth_control_checkpoints_within_0.05_of_warn']} of "
+          f"{cm['earth_control_checkpoints']} control checkpoints were within 0.05 of it. A WARN line more than "
+          f"{cm['margin_to_warn']:.4f} higher would have alarmed on a control run.",
+          f"- With 0 alarmed runs out of {e2['n']}, the exact one-sided 95% upper bound on the per-run false-alarm rate is "
+          f"{e2['exact_one_sided95_upper']:.2f} (1 − 0.05^(1/{e2['n']}); the two-sided Clopper-Pearson upper limit in "
+          f"the table above, {rl['run_proportions']['H1 control runs with any alarm (cis_sep)']['clopper_pearson95'][1]:.2f}, "
+          "is the one-sided 97.5% bound). The rule of three (3/n = "
+          f"{e2['rule_of_three']:g}) is a large-n approximation and is vacuous here. Equivalently, a monitor that "
+          f"alarmed on half of all control runs would still show 0 of {e2['n']} with probability "
+          f"{e2['p_zero_of_n_if_rate']['0.5']:.2f}, and one that alarmed on a quarter with probability "
+          f"{e2['p_zero_of_n_if_rate']['0.25']:.2f}.",
+          f"- Treating the {e50['n']} control checkpoints as independent would give an upper bound of "
+          f"{e50['exact_one_sided95_upper']:.3f}; they are not independent (25 consecutive checkpoints of each run), so "
+          "this is not a valid bound for new runs and is shown only to mark the gap.",
+          f"- Adding Tiny Aya Global's held-out non-drifting Stage 1 runs ({', '.join(cm['global_held_out_runs'])}; "
+          f"no alarm, no unsafe checkpoint) gives 0 of {pooled['n']} runs across two models and two conditions, an "
+          f"upper bound of {pooled['exact_one_sided95_upper']:.2f}; the Global `none` runs also sat just above WARN "
+          "(margins in the table). Showing a per-run false-alarm rate below 10% (5%) at 95% would need "
+          f"{need['0.10']} ({need['0.05']}) control runs with no alarm.", ""]
+    return L
 
 
 if __name__ == "__main__":
