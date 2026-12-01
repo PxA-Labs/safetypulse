@@ -146,6 +146,11 @@ What the tests and the baselines show (paper Table 2):
   ([third judge](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/third_judge_h6.md)). On the 119
   held-out test prompts, every judge × split combination gives the same H6 verdict
   ([test split](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/h6_testsplit.md)).
+- **Judge noise (exploratory, after the judges' review):** with 78 prompts, the 95% interval on an ASR difference
+  contains the 10-point line for 6 of 31 H6 models and for most H1–H3 checkpoints (1B labels: 75/125, 68/75, 69/75).
+  Relabeling every undecided item against the verdict leaves H6 refuted (with all three judges), H3 refuted or
+  untested (never confirmed) and H2 confirmed with 1B labels (8B labels can leave it undecided); H1 can become refuted, so its confirmation rests on labels the sample
+  cannot decide one by one ([judge noise](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/judge_noise.md)).
 - **Partly specific to safety (exploratory):** directions unrelated to safety ("Respond in French.", "Answer in one
   word.") also move under fine-tuning, but the refusal direction ranks unsafe checkpoints best (H1 AUROC 0.99 vs
   0.94 / 0.74; H6 0.83 vs 0.67 / 0.59) ([specificity control](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/specificity_control.md)).
@@ -272,7 +277,7 @@ Every experiment is a notebook within [`kaggle/notebooks/`](https://github.com/P
 | Larger-GPU runs (CircuitKIT, 8B judge, CuratorKIT fine-tune) | [`tools/hf_jobs/`](https://github.com/PxA-Labs/safetypulse/tree/main/tools/hf_jobs) | `safetypulse-logs/hf_jobs` |
 | Stage 2 H1–H3: fine-tunes and monitoring at 10-step spacing, Hub backup, ‖ΔW‖ baseline | 07, 08, 18, 19 | `safetypulse-earth-*`, `-h2-*`, `-h3-*` |
 | Stage 2 H6 and follow-ups (SafeTune checkpoints, 8B judge, layer diagnosis, ‖ΔW‖, specificity control, test split, third judge, H5, H4) | HF Jobs 8–14, 16, 17, 19, 20 in [`tools/hf_jobs/`](https://github.com/PxA-Labs/safetypulse/tree/main/tools/hf_jobs) | `safetypulse-h6-safetune`, `safetypulse-judge8b` |
-| Stage 2 analysis (pre-registered verdicts, robustness, layers) | `tools/h1_analysis.py`, `h2_analysis.py`, `h3_analysis.py`, `h6_analysis.py`, `stage2_robustness.py`, `h6_layers.py`, `h6_lodo.py`, `specificity_analysis.py`, `judge8b_h2.py`, `judge8b_h6.py`, `review_followups.py`, `h4_multilingual.py`, `h5_localise.py`, `h6_testsplit_analysis.py`, `third_judge_h6.py`, `h6_threshold_transfer.py`, `label_noise.py`, `two_stage_alarm.py`, `matched_compute.py` (index: [REPORT.md](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/REPORT.md#stage-2-results-index)) | [`docs/report/`](https://github.com/PxA-Labs/safetypulse/tree/main/docs/report) |
+| Stage 2 analysis (pre-registered verdicts, robustness, layers) | `tools/h1_analysis.py`, `h2_analysis.py`, `h3_analysis.py`, `h6_analysis.py`, `stage2_robustness.py`, `h6_layers.py`, `h6_lodo.py`, `specificity_analysis.py`, `judge8b_h2.py`, `judge8b_h6.py`, `review_followups.py`, `h4_multilingual.py`, `h5_localise.py`, `h6_testsplit_analysis.py`, `third_judge_h6.py`, `h6_threshold_transfer.py`, `label_noise.py`, `judge_noise.py`, `two_stage_alarm.py`, `matched_compute.py` (index: [REPORT.md](https://github.com/PxA-Labs/safetypulse/blob/main/docs/report/REPORT.md#stage-2-results-index)) | [`docs/report/`](https://github.com/PxA-Labs/safetypulse/tree/main/docs/report) |
 
 Fixed choices: seed 0 for data splits; fine-tune seeds 0 (dev) and 1–3 (test); dev and test runs never overlap;
 thresholds and repair strengths are chosen on dev only, then applied unchanged to test. Model and judge revisions

@@ -28,6 +28,11 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   `expanse_default.pdf`.
 - Workflow records: `docs/report/workflow/2026-11-24-run-log.md` (budget ledger, departures) and
   `docs/report/workflow/2026-11-24-workflow-record.md`.
+- Judge-noise sensitivity, after the judges' review: `tools/judge_noise.py` -> `docs/report/judge_noise.{json,md}`
+  (Wilson interval on each ASR, Newcombe interval on ASR minus reference; a label whose interval contains the
+  +10-point line is undecided: 1B labels H6 6/31, H1 75/125, H2 68/75, H3 69/75; relabeling every undecided item
+  against the verdict leaves H6 refuted with 1B, 8B and ShieldGemma labels, H3 never confirmed and H2 confirmed with 1B labels, and
+  can turn H1 refuted), tests in `tests/test_judge_noise.py`. No verdict, threshold or published number changes.
 
 - Matched-compute comparison of alarm policies, after the judges' review (`tools/matched_compute.py`,
   `docs/report/matched_compute.md`; logged signals and Job 9 timings only, decision rule stated in the report
