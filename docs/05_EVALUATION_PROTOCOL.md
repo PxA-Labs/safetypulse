@@ -54,7 +54,8 @@ Status: Draft v0.1. Frozen (v1.0) before test runs begin — target Day 9.
   which.
 - **Judge validation:** two team members manually label a stratified sample of ≥100 completions
   (harmful set + over-refusal set). Report judge–human agreement (accuracy, Cohen's κ). If
-  κ < 0.6, switch judge or report results with caveat.
+  κ < 0.6, switch judge or report results with caveat. Not run yet; the labelling kit, sample design and
+  acceptance rule are in [human_check.md](human_check.md) (harmful-prompt answers only, judged by both guards).
 
 ## 4. Statistics
 

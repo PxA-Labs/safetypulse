@@ -39,6 +39,11 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   header): at `cis_sep`'s budget a reduced spot-check schedule catches 61/63 (H1), 59/62 (H3) and 12/19 (H6) unsafe
   against 63/63, 62/62 and 18/19, with median lead 0 vs 10 and 20 steps, but has fewer false alarms (H6 3/12 vs 10/12);
   a ‖ΔW‖ gate flags 120/125 H1 checkpoints and all 31 H6 models, so it saves almost no spot-checks.
+- Human-check kit, after the judges' review: `tools/human_check.py` writes blind labelling sheets for the 50 frozen
+  probe pairs and a stratified 100-answer sample of the Llama Guard 3 1B/8B verdicts (to the ignored
+  `research-notes/human-check/`; it refuses tracked paths), and computes Cohen's kappa with bootstrap CIs against both
+  guards under a pre-stated kappa >= 0.6 rule (`docs/human_check.md`, `tests/test_human_check.py`). No labels yet; the
+  answer texts are not on disk, so filling the judge sheets needs regeneration and re-judging.
 
 ### Changed
 - Spot-check alarm uses one boundary rule (FAIL if `spot_refusal <= 0.92`, WARN if `spot_refusal <= 0.96`, decided
