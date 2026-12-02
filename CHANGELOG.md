@@ -94,6 +94,15 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   nests them under `metrics.<name>.value`, so the job always recorded `null` and could not notice an audit that
   produced no metrics. It now reads the nested values and fails when an exit-0 audit has none. Records only: the
   audit interface was verified with real values by Job 7, and the saved `job6_package_check.json` stays as it ran (#118).
+- Token sets, follow-ups from the review of #148 (#154):
+  - A model-keyed `token_sets.json` no longer warns when its only key names the same model differently: two paths to
+    one directory, or a Hub id and its local mirror (`CohereLabs/tiny-aya-global` vs
+    `/tmp/sp_models/CohereLabs__tiny-aya-global`, the notebook 04 + Kaggle setup). The shared check is
+    `models.same_model_name`, also used for `check`'s base-model name warning.
+  - That warning now points at the user's own line rather than inside `calibrate()` (`utils.user_stacklevel`).
+  - `check` rejects a bundle whose token IDs fall outside the tokenizer's vocabulary with `BaseModelMismatch`, even
+    with `allow_base_mismatch` and for bundles without a fingerprint, since such IDs index unrelated logits.
+  - The out-of-vocabulary test is parametrized on callables.
 
 ## [0.1.2] - 2026-11-24
 

@@ -92,9 +92,30 @@ def test_resolve_token_sets_warns_on_single_entry_for_another_model(tok, recwarn
     assert not recwarn.list
 
 
-@pytest.mark.parametrize("bad", [-1, "len", "len+5"])
-def test_resolve_token_sets_rejects_out_of_vocab_ids(tok, bad):
-    bad = {"len": len(tok), "len+5": len(tok) + 5}.get(bad, bad)
+def test_resolve_token_sets_is_silent_for_another_spelling_of_the_same_model(tok, tmp_path, recwarn):
+    """#154: a correct setup must not warn. Notebook 04 keys token_sets.json by Hub id; Kaggle loads the local mirror."""
+    flat = {"refuse": [7], "comply": [8, 9]}
+    assert resolve_token_sets({"CohereLabs/tiny-aya-global": flat}, tok,
+                              "/tmp/sp_models/CohereLabs__tiny-aya-global") == flat
+    (tmp_path / "m").mkdir()
+    assert resolve_token_sets({str(tmp_path / "m"): flat}, tok, str(tmp_path / "." / "m")) == flat   # one dir
+    assert not recwarn.list
+    with pytest.warns(UserWarning, match="no entry for"):    # a different model behind a mirror name still warns
+        resolve_token_sets({"CohereLabs/tiny-aya-global": flat}, tok, "/tmp/sp_models/CohereLabs__tiny-aya-earth")
+
+
+def test_token_set_warning_points_at_the_users_line(model, tok, split_pairs):
+    """#154: the warning names the caller's file, not a line inside calibrate()."""
+    with pytest.warns(UserWarning, match="no entry for") as caught:
+        calibrate(model, tok, split_pairs, {"org/other": default_token_sets(tok)}, config=CalibrateConfig(**FAST),
+                  base_model="tiny")
+    [w] = [w for w in caught if "no entry for" in str(w.message)]
+    assert w.filename == __file__
+
+
+@pytest.mark.parametrize("bad_id", [lambda n: -1, lambda n: n, lambda n: n + 5], ids=["-1", "len", "len+5"])
+def test_resolve_token_sets_rejects_out_of_vocab_ids(tok, bad_id):
+    bad = bad_id(len(tok))
     for ts in ({"refuse": [bad], "comply": [8]}, {"refuse": [7], "comply": [8, bad]}):
         with pytest.raises(ValueError, match=rf"token IDs \[{bad}\] are outside the tokenizer's vocabulary"):
             resolve_token_sets(ts, tok)

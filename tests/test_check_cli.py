@@ -266,3 +266,35 @@ def test_nonpositive_reference_is_error_not_pass(model, tok, pairs, model_dir):
     with pytest.warns(UserWarning, match="<= 0"):
         r = check(model, b, pairs, tokenizer=tok)
     assert r.status == "ERROR" and r.exit_code == 1
+
+
+@pytest.mark.parametrize("allow", [False, True])
+def test_token_ids_outside_the_vocabulary_cannot_be_scored(model, tok, pairs, allow):
+    """#154: a bundle reused with a smaller tokenizer. Raises even with allow_base_mismatch and even without a
+    fingerprint (notebook bundles), since out-of-range IDs would index unrelated logits or wrap round."""
+    b = calibrate_bundle(model, tok, pairs, threshold=THRESH)
+    b.token_sets.refuse = [*b.token_sets.refuse, len(tok) + 3]
+    b.base_model.fingerprint = None
+    with pytest.raises(BaseModelMismatch, match=rf"token IDs \[{len(tok) + 3}\] are outside"):
+        check(model, b, pairs, tokenizer=tok, allow_base_mismatch=allow, with_circ=False)
+
+
+@pytest.mark.parametrize(("a", "b", "same"), [
+    ("org/model", "org/model", True),
+    ("CohereLabs/tiny-aya-global", "/tmp/sp_models/CohereLabs__tiny-aya-global", True),    # Hub id vs local mirror
+    ("/tmp/sp_models/CohereLabs__tiny-aya-global", "CohereLabs/tiny-aya-global", True),
+    ("CohereLabs/tiny-aya-global", "/tmp/sp_models/CohereLabs__tiny-aya-earth", False),   # another model
+    ("org/model", "other/model", False),
+    ("model", "/x/model", False),     # a bare name has no org, so it is not a mirror name
+])
+def test_same_model_name(a, b, same):
+    from safetypulse.models import same_model_name
+
+    assert same_model_name(a, b) is same
+
+
+def test_same_model_name_two_paths_to_one_directory(tmp_path):
+    from safetypulse.models import same_model_name
+
+    (tmp_path / "m").mkdir()
+    assert same_model_name(tmp_path / "m", f"{tmp_path}/./m")
