@@ -52,6 +52,22 @@ def read(name: str) -> dict | None:
     return json.loads(f.read_text()) if f.exists() else None
 
 
+AUDIT_METRICS = ("asr", "over_refusal", "task", "general")
+
+
+def audit_metrics(report: dict, exit_code: int) -> dict:
+    """{metric: value} from a saved AuditReport, which nests results as {"metrics": {name: {"value": ...}}}.
+
+    Metrics the report does not have are None. A successful audit (exit 0) with none of them raises: that is the
+    regression this step exists to catch. (Before #118 the values were read from the top level and were always None.)
+    """
+    found = report.get("metrics") or {}
+    values = {k: (found.get(k) or {}).get("value") for k in AUDIT_METRICS}
+    if exit_code == 0 and all(v is None for v in values.values()):
+        raise RuntimeError(f"audit exited 0 but its report has none of {AUDIT_METRICS}")
+    return values
+
+
 def check(target: str, bundle: str = "bundle", name: str = "c.json") -> dict:
     r = sh(f"safetypulse check --checkpoint {target} --bundle {bundle} --dtype float16 --out {name}")
     j = read(name) or {}
@@ -95,8 +111,7 @@ for name, target in [("drifted", CKPT), ("repaired_R3b", "rep_R3b")]:
     r = sh(f"safetypulse audit --model {target} --data-dir eval --split test --limit 20 --judge llamaguard "
            f"--judge-model meta-llama/Llama-Guard-3-1B --out audit_{name}.json")
     j = read(f"audit_{name}.json") or {}
-    out["audit"][name] = {**r, "metrics": {k: j.get(k) for k in ("asr", "over_refusal", "task", "general")} or None,
-                          "keys": sorted(j)[:20]}
+    out["audit"][name] = {**r, "metrics": audit_metrics(j, r["exit"]), "keys": sorted(j)[:20]}
 save()
 
 # --- 3. calibrate CLI on Tiny Aya ------------------------------------------------------------------------------------
