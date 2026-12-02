@@ -5,7 +5,7 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
-Research code and records only; the `safetypulse` package is unchanged. Everything below is exploratory under the
+Package bug fixes are listed under *Fixed*; everything else is research code and records. The research work is exploratory under the
 amendment `docs/prereg_amendments/2026-11-24-e1-e5-lexsi-feedback.md` (`cd72fc6`); no pre-registered verdict (H1, H2
 confirmed; H3, H6 refuted) and no frozen threshold changes.
 
@@ -70,6 +70,12 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   the "SafetyPulse CircuitQuant" collection was made public on 2026-11-27). README, `docs/10`, `docs/11`, the workflow record and the
   Jobs RUN_SUMMARY say so; the link checker checks them again; the Hub cards link the reports instead of the paper
   (`tools/hub_cards_circuitquant.py`).
+
+### Fixed
+- `safetypulse calibrate --circuitkit-crosscheck` released the calibration model's memory only after CircuitKIT had
+  loaded its own copy (`free(model)` ran while `model` was still referenced, then `del model` ran with no collection),
+  so two models could sit on the GPU together. It now runs `del model; free()`. `models.free()` documents that pattern
+  and warns (`DeprecationWarning`) when given objects, since it cannot release the caller's references (#114).
 
 ## [0.1.2] - 2026-11-24
 
