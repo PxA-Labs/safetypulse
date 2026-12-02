@@ -41,7 +41,7 @@ https://github.com/user-attachments/assets/2952a7ea-66dc-4139-866a-87a177c8d541
 
 > **Lexsi Labs AI Safety & Alignment Hackathon (Track 2b):** one of 20 Stage 2 finalists, placed 9th (74.4/100;
 > results 2026-12-01). Changes made in response to the judges' review are listed in the
-> [changelog](https://github.com/PxA-Labs/safetypulse/blob/main/CHANGELOG.md#unreleased).
+> [changelog](https://github.com/PxA-Labs/safetypulse/blob/main/CHANGELOG.md#013---2026-12-03).
 
 ## The problem
 
