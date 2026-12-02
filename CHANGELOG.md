@@ -5,6 +5,9 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- `CITATION.cff` lists all three authors (Purvansh Joshi, Archit Mittal, Anubhav Kiroula), as the paper does.
+
 ## [0.1.3] - 2026-12-03
 
 Package and tooling bug fixes (issues #114-#118, #154) are listed under *Fixed*; none of them changes a published
