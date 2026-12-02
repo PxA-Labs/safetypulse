@@ -35,7 +35,7 @@ warnings.filterwarnings("ignore", module="nbformat")
 os.environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
 import nbformat
 from nbclient import NotebookClient
-from nbclient.exceptions import CellExecutionError
+from nbclient.exceptions import CellExecutionError, CellTimeoutError, DeadKernelError
 
 os.environ.update({env})
 # A run started from the Kaggle editor with the HF_TOKEN secret ticked can read it here; hand it to the notebook's
@@ -71,16 +71,20 @@ def on_complete(cell, cell_index, **kw):
     print(f"[cell {{cell_index}}] done in {{time.time() - started.get(cell_index, time.time()):.0f}}s", flush=True)
 
 
+# The executed notebook is always saved, with every output produced before a failure: a cell error, a cell timeout
+# (CellTimeoutError) and a dead kernel (DeadKernelError, e.g. GPU out of memory) are separate exception types, and
+# anything else still reaches the `finally`.
 error = None
 try:
     NotebookClient(nb, timeout={cell_timeout}, kernel_name="python3", resources={{"metadata": {{"path": str(work)}}}},
                    on_cell_start=on_start, on_cell_executed=on_complete).execute()
-except CellExecutionError as e:
+except (CellExecutionError, CellTimeoutError, DeadKernelError) as e:
     error = e
-(work / "executed").mkdir(exist_ok=True)
-nbformat.write(nb, work / "executed" / "{name}.ipynb")
+finally:
+    (work / "executed").mkdir(exist_ok=True)
+    nbformat.write(nb, work / "executed" / "{name}.ipynb")
 if error is not None:
-    print(error)
+    print(f"{{type(error).__name__}}: {{error}}", flush=True)
     sys.exit(1)
 print("notebook executed without errors")
 '''

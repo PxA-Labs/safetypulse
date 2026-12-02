@@ -86,6 +86,10 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   waiting at the next collective operation. The main process's verdict is now broadcast and every rank follows it.
   Every rank still runs the check (a sharded FSDP / ZeRO-3 model needs all ranks for a forward pass); only the main
   process writes files, as before. Single-process training is unchanged (#116).
+- `tools/kaggle_run.py`: the generated runner saved the executed notebook only after a cell *error*; a cell timeout
+  (`CellTimeoutError`) or a dead kernel (`DeadKernelError`, e.g. GPU out of memory) skipped the save and lost every
+  output. The notebook is now written in a `finally` block and the runner exits 1 naming the exception.
+  `tools/hf_jobs/job3_curatorkit.py` likewise uploads the partial notebook (`<name>.failed.ipynb`) before failing (#117).
 
 ## [0.1.2] - 2026-11-24
 
