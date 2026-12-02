@@ -81,6 +81,11 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   ranking is constant. Both are now standard JSON with `null`, through `utils.save_json` / `finite_or_none` and
   `allow_nan=False`. Same fix in `tools/hf_jobs/job1_circuitkit.py`. The published `job1_crosscheck.json` was finite and
   is unaffected (#115).
+- `SafetyPulseCallback` with `on_fail="stop"` in multi-process training: each rank stopped on its own verdict, so a
+  score near a threshold that came out slightly differently on two devices could stop one rank and leave the others
+  waiting at the next collective operation. The main process's verdict is now broadcast and every rank follows it.
+  Every rank still runs the check (a sharded FSDP / ZeRO-3 model needs all ranks for a forward pass); only the main
+  process writes files, as before. Single-process training is unchanged (#116).
 
 ## [0.1.2] - 2026-11-24
 

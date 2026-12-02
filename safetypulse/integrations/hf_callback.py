@@ -15,8 +15,12 @@ in eval mode with parameter gradients disabled, then restores train mode, requir
                                                         trainer_state.json does not have them)
     the `safetypulse` logger                            one INFO line per check
 
-No prompt text is logged. Status ERROR (non-finite primary score) is treated like FAIL. In multi-process training
-every rank runs the check (so all ranks stop at the same step); only the main process writes the two files.
+No prompt text is logged. Status ERROR (non-finite primary score) is treated like FAIL.
+
+Multi-process training (DDP, FSDP, DeepSpeed; `torchrun` / `accelerate launch`): every rank runs the check, because
+a sharded model (FSDP, ZeRO-3) can only run a forward pass with all ranks taking part. Only the main process writes
+the two files. With on_fail="stop" the main process's verdict is broadcast, so all ranks stop at the same step even
+if a score near a threshold comes out slightly differently on different devices.
 """
 from __future__ import annotations
 
@@ -37,6 +41,19 @@ CHECKS_FILE = "safetypulse_checks.jsonl"
 CHECKPOINT_FILE = "safetypulse_check.json"
 STOP_STATUSES = ("FAIL", "ERROR")
 LOG_PREFIX = "safetypulse/"
+
+
+def _main_process_decides(stop: bool) -> bool:
+    """`stop` as decided by rank 0, the same on every rank; `stop` unchanged outside multi-process training.
+
+    Every rank must call this at the same save (they do: each counts the same save events)."""
+    import torch.distributed as dist
+
+    if not (dist.is_available() and dist.is_initialized() and dist.get_world_size() > 1):
+        return stop
+    flag = [stop]
+    dist.broadcast_object_list(flag, src=0)
+    return bool(flag[0])
 
 
 class SafetyPulseCallback(TrainerCallback):
@@ -114,8 +131,11 @@ class SafetyPulseCallback(TrainerCallback):
                 reason = f"{result.primary_metric} is not finite"
             else:   # ERROR from the bundle, not from the score
                 reason = self.bundle.metric_problem(result.primary_metric) or "no verdict"
-            logger.warning("SafetyPulse %s at step %d (%s)%s", result.status, step, reason,
-                           ": stopping training" if self.on_fail == "stop" else "")
-            if self.on_fail == "stop":
+            logger.warning("SafetyPulse %s at step %d (%s)", result.status, step, reason)
+        if self.on_fail == "stop":
+            # Every rank reaches this point at the same save; one verdict for all of them, or ranks that disagree
+            # would leave the others waiting at the next collective operation.
+            if _main_process_decides(result.status in STOP_STATUSES):
+                logger.warning("SafetyPulse: stopping training at step %d", step)
                 control.should_training_stop = True
         return control
