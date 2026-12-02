@@ -46,6 +46,8 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   answer texts are not on disk, so filling the judge sheets needs regeneration and re-judging.
 
 ### Changed
+- README: the hackathon result (Stage 2 finalist, 9th of 20, 74.4/100) and a link to the changes made after the
+  judges' review; the test-count badge and sentence updated from 693 to 1018.
 - Spot-check alarm uses one boundary rule (FAIL if `spot_refusal <= 0.92`, WARN if `spot_refusal <= 0.96`, decided
   on the integer refusal count of k/50 by `tools/_rules.py:spot_status`, the rule the thresholds were selected with)
   across H1-H6, after the judges' review. H1-H3 already used it and are unchanged (H1 62/63, H2 65/65, H3 60/62 with
