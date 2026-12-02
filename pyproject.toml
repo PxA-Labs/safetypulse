@@ -10,7 +10,7 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors = [{ name = "Purvansh Joshi" }, { name = "PxA Labs" }]
+authors = [{ name = "Purvansh Joshi" }, { name = "Archit Mittal" }, { name = "Anubhav Kiroula" }, { name = "PxA Labs" }]
 maintainers = [{ name = "PxA Labs" }]
 keywords = [
     "ai-safety", "alignment", "llm", "fine-tuning", "safety-drift", "refusal", "mechanistic-interpretability",

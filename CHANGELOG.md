@@ -6,7 +6,8 @@ All notable changes to this project are recorded here. The format follows
 ## [Unreleased]
 
 ### Changed
-- `CITATION.cff` lists all three authors (Purvansh Joshi, Archit Mittal, Anubhav Kiroula), as the paper does.
+- `CITATION.cff` and the package metadata (`pyproject.toml`, shown on PyPI from the next release) list all three
+  authors (Purvansh Joshi, Archit Mittal, Anubhav Kiroula), as the paper does.
 
 ## [0.1.3] - 2026-12-03
 
