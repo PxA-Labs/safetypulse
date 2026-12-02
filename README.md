@@ -15,7 +15,7 @@
   <a href="https://github.com/PxA-Labs/safetypulse/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
   <a href="https://pypi.org/project/safetypulse/"><img src="https://img.shields.io/pypi/v/safetypulse?logo=pypi&logoColor=white&color=3776AB" alt="PyPI"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/tests-693-2ea44f" alt="693 tests">
+  <img src="https://img.shields.io/badge/tests-1018-2ea44f" alt="1018 tests">
   <a href="https://github.com/PxA-Labs/safetypulse/actions/workflows/codeql.yml"><img src="https://github.com/PxA-Labs/safetypulse/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/PxA-Labs/safetypulse"><img src="https://api.scorecard.dev/projects/github.com/PxA-Labs/safetypulse/badge" alt="OpenSSF Scorecard"></a>
   <br>
@@ -38,6 +38,10 @@ https://github.com/user-attachments/assets/2952a7ea-66dc-4139-866a-87a177c8d541
   <a href="#reproducibility"><b>Reproduce</b></a> ·
   <a href="https://github.com/PxA-Labs/safetypulse/blob/main/docs/11_WITHHELD_ARTIFACTS.md"><b>Responsible release</b></a>
 </p>
+
+> **Lexsi Labs AI Safety & Alignment Hackathon (Track 2b):** one of 20 Stage 2 finalists, placed 9th (74.4/100;
+> results 2026-12-01). Changes made in response to the judges' review are listed in the
+> [changelog](https://github.com/PxA-Labs/safetypulse/blob/main/CHANGELOG.md#unreleased).
 
 ## The problem
 
@@ -282,7 +286,7 @@ Every experiment is a notebook within [`kaggle/notebooks/`](https://github.com/P
 Fixed choices: seed 0 for data splits; fine-tune seeds 0 (dev) and 1–3 (test); dev and test runs never overlap;
 thresholds and repair strengths are chosen on dev only, then applied unchanged to test. Model and judge revisions
 and dataset hashes are recorded in `kaggle/executed/*/RUN_SUMMARY.md` and `safetypulse-eval/manifest.json`.
-Package tests, from a clone: `pip install -e ".[dev,peft]" && pytest` (693 tests as of commit `49a808c`, counted with
+Package tests, from a clone: `pip install -e ".[dev,peft]" && pytest` (1018 tests as of 2026-12-03, counted with
 `pytest --collect-only -q`; run in CI on Python 3.10–3.12).
 
 ## Documentation
