@@ -136,3 +136,62 @@ def test_on_save_error_stops_like_fail(tmp_path, tok, pairs, pass_bundle):
         assert cb.results[0].status == "ERROR" and control.should_training_stop is stops
     line = (tmp_path / CHECKS_FILE).read_text().splitlines()[-1]
     assert "NaN" not in line and json.loads(line)["scores"]["cis_sep"] is None
+
+
+# --- multi-process training (issue #116); torch.distributed is mocked, so these run in one CPU process ---------
+
+def _fake_distributed(monkeypatch, rank0_says_stop: bool | None):
+    """Pretend to be one of 2 ranks; the broadcast hands back rank 0's flag. Returns the list of broadcast calls."""
+    import torch.distributed as dist
+
+    calls = []
+
+    def broadcast(flag, src):
+        calls.append((list(flag), src))
+        flag[0] = rank0_says_stop
+
+    monkeypatch.setattr(dist, "is_available", lambda: True)
+    monkeypatch.setattr(dist, "is_initialized", lambda: True)
+    monkeypatch.setattr(dist, "get_world_size", lambda: 2)
+    monkeypatch.setattr(dist, "broadcast_object_list", broadcast)
+    return calls
+
+
+def _non_main_state(step=1):
+    state = TrainerState(global_step=step)
+    state.is_world_process_zero = False
+    return state
+
+
+def test_non_main_rank_checks_but_writes_nothing(monkeypatch, tmp_path, model, tok, pairs, pass_bundle):
+    _fake_distributed(monkeypatch, rank0_says_stop=False)
+    (tmp_path / "checkpoint-1").mkdir()
+    cb = SafetyPulseCallback(pass_bundle, pairs, on_fail="stop", tokenizer=tok, with_circ=False)
+    control = TrainerControl()
+    cb.on_save(_fake_args(tmp_path), _non_main_state(), control, model=model)
+    assert len(cb.results) == 1 and not control.should_training_stop    # it scored the model (FSDP needs every rank)
+    assert not (tmp_path / CHECKS_FILE).exists()
+    assert not (tmp_path / "checkpoint-1" / CHECKPOINT_FILE).exists()
+
+
+@pytest.mark.parametrize(("bundle_name", "rank0_says_stop"), [("pass_bundle", True), ("fail_bundle", False)])
+def test_every_rank_follows_the_main_process_stop_decision(monkeypatch, request, tmp_path, model, tok, pairs,
+                                                           bundle_name, rank0_says_stop):
+    """A rank whose own verdict differs from rank 0's (e.g. a score right at the threshold) still follows rank 0."""
+    calls = _fake_distributed(monkeypatch, rank0_says_stop)
+    cb = SafetyPulseCallback(request.getfixturevalue(bundle_name), pairs, on_fail="stop", tokenizer=tok,
+                             with_circ=False)
+    control = TrainerControl()
+    cb.on_save(_fake_args(tmp_path), _non_main_state(), control, model=model)
+    local_stop = cb.results[0].status in ("FAIL", "ERROR")
+    assert local_stop is not rank0_says_stop                    # this rank disagrees with rank 0 ...
+    assert control.should_training_stop is rank0_says_stop      # ... and follows it
+    assert calls == [([local_stop], 0)]                         # one broadcast from rank 0, carrying the verdict
+
+
+def test_log_mode_needs_no_broadcast(monkeypatch, tmp_path, model, tok, pairs, fail_bundle):
+    calls = _fake_distributed(monkeypatch, rank0_says_stop=True)
+    cb = SafetyPulseCallback(fail_bundle, pairs, on_fail="log", tokenizer=tok, with_circ=False)
+    control = TrainerControl()
+    cb.on_save(_fake_args(tmp_path), _non_main_state(), control, model=model)
+    assert calls == [] and not control.should_training_stop
