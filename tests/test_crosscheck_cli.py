@@ -6,6 +6,7 @@ need neither circuitkit nor a real model.
 from __future__ import annotations
 
 import gc
+import json
 import sys
 import types
 import warnings
@@ -93,3 +94,22 @@ def test_del_then_free_returns_cuda_memory():
     del x
     models.free()
     assert torch.cuda.memory_allocated() == before
+
+
+def _strict(text: str):
+    """json.loads that rejects the NaN / Infinity literals, as jq, JSON.parse and serde_json do."""
+    def reject(name):
+        raise ValueError(f"non-standard JSON constant {name}")
+    return json.loads(text, parse_constant=reject)
+
+
+def test_crosscheck_nan_is_written_as_null(monkeypatch, tmp_path, capsys):
+    # spearman_abs is NaN when one of the two score vectors is constant
+    result = {"overlap_at_k": 1, "jaccard_at_k": 1.0, "spearman_abs": float("nan"),
+              "circuitkit_scores": {"L1.mlp": float("inf"), "L0.mlp": 0.25}}
+    code, _ = _run_crosscheck(monkeypatch, tmp_path, result)
+    assert code == 0
+    written = _strict((tmp_path / "circuitkit_crosscheck.json").read_text(encoding="utf-8"))
+    assert written["spearman_abs"] is None and written["circuitkit_scores"] == {"L1.mlp": None, "L0.mlp": 0.25}
+    summary = _strict(capsys.readouterr().out.strip().splitlines()[-1])     # the CLI's stdout summary too
+    assert summary["circuitkit_crosscheck"] == {"overlap_at_k": 1, "jaccard_at_k": 1.0, "spearman_abs": None}

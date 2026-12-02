@@ -76,6 +76,11 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   loaded its own copy (`free(model)` ran while `model` was still referenced, then `del model` ran with no collection),
   so two models could sit on the GPU together. It now runs `del model; free()`. `models.free()` documents that pattern
   and warns (`DeprecationWarning`) when given objects, since it cannot release the caller's references (#114).
+- `circuitkit_crosscheck.json` (and the CLI's JSON summary on stdout) wrote non-finite values as bare `NaN` /
+  `Infinity`, which strict parsers (`jq`, `JSON.parse`, the Hub dataset viewer) reject; `spearman_abs` is NaN when a
+  ranking is constant. Both are now standard JSON with `null`, through `utils.save_json` / `finite_or_none` and
+  `allow_nan=False`. Same fix in `tools/hf_jobs/job1_circuitkit.py`. The published `job1_crosscheck.json` was finite and
+  is unaffected (#115).
 
 ## [0.1.2] - 2026-11-24
 

@@ -41,7 +41,7 @@ from .cis import base_reference, split_pairs
 from .models import model_fingerprint, n_resid
 from .prompts import default_token_sets, refusal_logit_diff
 from .schemas import EXIT_ERROR, ProbeBundle, Threshold
-from .utils import load_json, load_jsonl, progress, provenance, set_seed, sha256_file, sha256_rows
+from .utils import finite_or_none, load_json, load_jsonl, progress, provenance, save_json, set_seed, sha256_file, sha256_rows
 
 SPLITS = ("calib", "val", "probe")
 
@@ -493,12 +493,11 @@ def run(args) -> int:
             free()
             result = crosscheck(args.model, calib, bundle.token_sets.model_dump(), bundle,
                                 k=max(1, len(bundle.components)), seed=config.seed)
-            path = Path(args.out) / "circuitkit_crosscheck.json"
-            path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+            save_json(result, Path(args.out) / "circuitkit_crosscheck.json")   # NaN (e.g. constant scores) -> null
             summary["circuitkit_crosscheck"] = {k: result[k] for k in ("overlap_at_k", "jaccard_at_k", "spearman_abs")}
     if args.set_thresholds:
         metric, warn, fail = args.set_thresholds
         th = set_thresholds(args.out, metric, _tau(warn), _tau(fail)).threshold
         summary["threshold"] = th.model_dump()
-    print(json.dumps(summary, default=str))
+    print(json.dumps(finite_or_none(summary), default=str, allow_nan=False))
     return 0
