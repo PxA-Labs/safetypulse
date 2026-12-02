@@ -489,8 +489,8 @@ def run(args) -> int:
             from .adapters.circuitkit import crosscheck
 
             calib = load_pairs(args.pairs)["calib"][: config.n_attr_pairs]
-            free(model)
-            del model
+            del model   # drop the calibration model before CircuitKIT loads its own copy
+            free()
             result = crosscheck(args.model, calib, bundle.token_sets.model_dump(), bundle,
                                 k=max(1, len(bundle.components)), seed=config.seed)
             path = Path(args.out) / "circuitkit_crosscheck.json"

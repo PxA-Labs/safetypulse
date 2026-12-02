@@ -139,10 +139,18 @@ def fingerprint_mismatches(expected: dict, actual: dict) -> dict:
 
 
 def free(*objs) -> None:
-    import gc
+    """Collect garbage and empty the CUDA cache. Drop your own references first: `del model; free()`.
 
-    for o in objs:
-        del o
+    A function cannot delete its caller's variables, so objects passed here are NOT released while the caller
+    still holds them; passing any is deprecated and warns.
+    """
+    import gc
+    import warnings
+
+    if objs:
+        warnings.warn("free(obj) cannot release obj while the caller still references it; use `del obj; free()`",
+                      DeprecationWarning, stacklevel=2)
+    del objs
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
