@@ -45,6 +45,7 @@ from transformers import AutoTokenizer  # noqa: E402
 
 from safetypulse import ProbeBundle  # noqa: E402
 from safetypulse.adapters import circuitkit as ck  # noqa: E402
+from safetypulse.utils import finite_or_none  # noqa: E402
 
 model_dir = snapshot_download(MODEL)
 tok = AutoTokenizer.from_pretrained(model_dir)
@@ -77,8 +78,10 @@ result = {
     "circuitkit_scores": theirs,
 }
 summary = {k: v for k, v in result.items() if not isinstance(v, (list, dict))}
-print(json.dumps(summary, indent=1), flush=True)
+print(json.dumps(finite_or_none(summary), indent=1, allow_nan=False), flush=True)
 
-HfApi().upload_file(path_or_fileobj=json.dumps(result, indent=1).encode(), path_in_repo="results/job1_crosscheck.json",
+# NaN (e.g. spearman_abs of a constant ranking) -> null: bare NaN is not valid JSON.
+payload = json.dumps(finite_or_none(result), indent=1, allow_nan=False).encode()
+HfApi().upload_file(path_or_fileobj=payload, path_in_repo="results/job1_crosscheck.json",
                     repo_id=REPO, repo_type="dataset", commit_message="job1: CircuitKIT cross-check result")
 print("uploaded results/job1_crosscheck.json", flush=True)
