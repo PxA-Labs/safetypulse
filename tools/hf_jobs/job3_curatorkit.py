@@ -67,9 +67,20 @@ def run(name: str, replace=(), env=None, until: str | None = None, timeout_min: 
     os.environ.update(env or {})
     t0 = time.time()
     print(f"== {name}", flush=True)
-    NotebookClient(nb, timeout=timeout_min * 60, kernel_name="python3", resources={"metadata": {"path": str(work)}}).execute()
     out = work / "executed" / f"{name}.ipynb"
     out.parent.mkdir(exist_ok=True)
+    try:
+        NotebookClient(nb, timeout=timeout_min * 60, kernel_name="python3",
+                       resources={"metadata": {"path": str(work)}}).execute()
+    except BaseException:
+        # A cell error, timeout or dead kernel: keep the outputs produced so far. The Job's disk is gone when it
+        # ends, so upload the partial notebook before failing.
+        nbformat.write(nb, out)
+        try:
+            upload(f"executed/{name}.failed.ipynb", out)
+        except Exception as e:   # never hide the notebook's own error behind an upload error
+            print(f"   could not upload the partial notebook: {type(e).__name__}: {e}", flush=True)
+        raise
     nbformat.write(nb, out)
     print(f"   done in {(time.time() - t0) / 60:.1f} min", flush=True)
     return out
