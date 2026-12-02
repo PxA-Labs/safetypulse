@@ -10,9 +10,16 @@ from pathlib import Path
 import torch
 
 from .activations import remove_hooks
-from .calibrate import warn_thinking_setting
+from .calibrate import token_ids_outside_vocab, warn_thinking_setting
 from .cis import cis_status, compute_cis
-from .models import adapter_base_model, fingerprint_mismatches, is_adapter_dir, load_model, model_fingerprint
+from .models import (
+    adapter_base_model,
+    fingerprint_mismatches,
+    is_adapter_dir,
+    load_model,
+    model_fingerprint,
+    same_model_name,
+)
 from .repair import attach_saved_steering
 from .schemas import CheckpointRef, CheckResult, ProbeBundle
 from .utils import load_jsonl, provenance, sha256_file, sha256_rows
@@ -46,14 +53,6 @@ def scoring_mode(model):
         model.train(was_training)
 
 
-def _same_model_name(a: str | Path, b: str | Path) -> bool:
-    """Equal names, or two paths to the same local directory."""
-    if str(a) == str(b):
-        return True
-    pa, pb = Path(a), Path(b)
-    return pa.exists() and pb.exists() and pa.resolve() == pb.resolve()
-
-
 def verify_base_model(bundle: ProbeBundle, model, tok, *, names: dict[str, str] | None = None,
                       allow_mismatch: bool = False) -> None:
     """The scored model must match the base model the bundle was calibrated on.
@@ -61,13 +60,20 @@ def verify_base_model(bundle: ProbeBundle, model, tok, *, names: dict[str, str] 
     names: base-model names to compare with the bundle's (e.g. the adapter config's `base_model_name_or_path`, an
     explicit --base-model); a different name only warns, since local paths and Hub ids of one model differ. The
     fingerprint (architecture + tokenizer, `models.model_fingerprint`) decides: a mismatch raises BaseModelMismatch
-    unless `allow_mismatch`, then it warns. A bundle without a fingerprint (notebook bundles) warns only.
+    unless `allow_mismatch`, then it warns. A bundle without a fingerprint (notebook bundles) warns only. Token IDs
+    outside the tokenizer's vocabulary always raise BaseModelMismatch: such a bundle cannot be scored at all.
     """
     expected_name = bundle.base_model.name
     for source, name in (names or {}).items():
-        if name and not _same_model_name(name, expected_name):
+        if name and not same_model_name(name, expected_name):
             warnings.warn(f"{source} {name!r} differs from the bundle's base model {expected_name!r}; "
                           "relying on the model fingerprint", stacklevel=3)
+    # A bundle reused with a smaller tokenizer: IDs past its vocabulary score unrelated logits (or, if negative,
+    # wrap round to real tokens). Unscoreable even with allow_mismatch, so this raises in every case. Checked
+    # before the fingerprint, which notebook bundles do not have.
+    if bad := token_ids_outside_vocab(bundle.token_sets.model_dump(), len(tok)):
+        raise BaseModelMismatch(f"the bundle's token IDs {bad} are outside this tokenizer's vocabulary (size "
+                                f"{len(tok)}): the bundle was calibrated with another tokenizer")
     expected = bundle.base_model.get_fingerprint()
     if not expected:
         warnings.warn("probe bundle has no base-model fingerprint (written before fingerprints existed): cannot verify "

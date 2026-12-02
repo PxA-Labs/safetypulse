@@ -138,6 +138,19 @@ def fingerprint_mismatches(expected: dict, actual: dict) -> dict:
     return {k: (v, actual.get(k)) for k, v in expected.items() if actual.get(k) != v}
 
 
+def same_model_name(a: str | Path, b: str | Path) -> bool:
+    """Whether two base-model names plausibly name one model: equal, two paths to the same local directory, or a Hub
+    id and a local mirror named after it (`org/name` -> `.../org__name`, as notebook 04 and the Kaggle `sp-models`
+    dataset store them)."""
+    a, b = str(a), str(b)
+    if a == b:
+        return True
+    pa, pb = Path(a), Path(b)
+    if pa.exists() and pb.exists() and pa.resolve() == pb.resolve():
+        return True
+    return any("/" in hub and Path(local).name == hub.replace("/", "__") for hub, local in ((a, b), (b, a)))
+
+
 def free(*objs) -> None:
     """Collect garbage and empty the CUDA cache. Drop your own references first: `del model; free()`.
 

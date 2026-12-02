@@ -15,6 +15,19 @@ import numpy as np
 import torch
 
 
+def user_stacklevel() -> int:
+    """`stacklevel` for a `warnings.warn` call so the warning points at the first frame outside the safetypulse
+    package, i.e. the user's own line, however many package functions lie in between."""
+    import os
+    import sys
+
+    package = os.path.dirname(os.path.realpath(__file__)) + os.sep
+    frame, level = sys._getframe(1), 1           # level 1 = the function that calls warnings.warn
+    while frame is not None and os.path.realpath(frame.f_code.co_filename).startswith(package):
+        frame, level = frame.f_back, level + 1
+    return level
+
+
 def finite_or_none(obj):
     """`obj` with every non-finite float (NaN, ±inf) replaced by None, recursively: standard JSON has no NaN."""
     if isinstance(obj, float):

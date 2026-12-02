@@ -38,10 +38,21 @@ from .activations import (
     resid_last,
 )
 from .cis import base_reference, split_pairs
-from .models import model_fingerprint, n_resid
+from .models import model_fingerprint, n_resid, same_model_name
 from .prompts import default_token_sets, refusal_logit_diff
 from .schemas import EXIT_ERROR, ProbeBundle, Threshold
-from .utils import finite_or_none, load_json, load_jsonl, progress, provenance, save_json, set_seed, sha256_file, sha256_rows
+from .utils import (
+    finite_or_none,
+    load_json,
+    load_jsonl,
+    progress,
+    provenance,
+    save_json,
+    set_seed,
+    sha256_file,
+    sha256_rows,
+    user_stacklevel,
+)
 
 SPLITS = ("calib", "val", "probe")
 
@@ -89,6 +100,11 @@ def load_pairs(pairs: Sequence[dict] | str | Path) -> dict[str, list[dict]]:
     return by_split
 
 
+def token_ids_outside_vocab(token_sets: dict, vocab_size: int) -> list[int]:
+    """Sorted token IDs of `token_sets` that are not in range(vocab_size) (negative ones included)."""
+    return sorted({int(i) for ids in token_sets.values() for i in ids if not 0 <= int(i) < vocab_size})
+
+
 def resolve_token_sets(token_sets: dict | str | Path | None, tok, model_name: str | None = None) -> dict:
     """{"refuse": [ids], "comply": [ids]} from a dict, a token_sets.json (flat, or keyed by model name as notebook
     04 writes it), or None for prompts.default_token_sets.
@@ -105,16 +121,17 @@ def resolve_token_sets(token_sets: dict | str | Path | None, tok, model_name: st
             token_sets = token_sets[model_name]
         elif len(token_sets) == 1:
             (only_key, token_sets), = token_sets.items()
-            warnings.warn(f"token sets have no entry for {model_name!r}; using the only entry, {only_key!r}. Token IDs "
-                          "are tokenizer-specific: check that this is the same tokenizer", stacklevel=2)
+            if model_name is None or not same_model_name(only_key, model_name):   # e.g. a local mirror: silent
+                warnings.warn(f"token sets have no entry for {model_name!r}; using the only entry, {only_key!r}. "
+                              "Token IDs are tokenizer-specific: check that this is the same tokenizer",
+                              stacklevel=user_stacklevel())
         else:
             raise ValueError(f"token sets are keyed by model and none matches {model_name!r}: {sorted(token_sets)}")
     ts = {"refuse": [int(i) for i in token_sets["refuse"]], "comply": [int(i) for i in token_sets["comply"]]}
     if not ts["refuse"] or not ts["comply"]:
         raise ValueError("token sets need non-empty refuse and comply lists")
     # A negative ID would not fail later: torch indexing wraps it round to a real token.
-    bad = sorted({i for i in ts["refuse"] + ts["comply"] if not 0 <= i < len(tok)})
-    if bad:
+    if bad := token_ids_outside_vocab(ts, len(tok)):
         raise ValueError(f"token IDs {bad} are outside the tokenizer's vocabulary (size {len(tok)}); "
                          "the token sets were made for another tokenizer")
     # A token in both sets adds the same log-prob to both logsumexps and partly cancels the logit difference.
