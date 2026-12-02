@@ -5,9 +5,12 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
-Package bug fixes are listed under *Fixed*; everything else is research code and records. The research work is exploratory under the
-amendment `docs/prereg_amendments/2026-11-24-e1-e5-lexsi-feedback.md` (`cd72fc6`); no pre-registered verdict (H1, H2
-confirmed; H3, H6 refuted) and no frozen threshold changes.
+## [0.1.3] - 2026-12-03
+
+Package and tooling bug fixes (issues #114-#118, #154) are listed under *Fixed*; none of them changes a published
+result. Everything else is research code and records (the Lexsi-call follow-ups and the judges' review), exploratory
+under the amendment `docs/prereg_amendments/2026-11-24-e1-e5-lexsi-feedback.md` (`cd72fc6`); no pre-registered
+verdict (H1, H2 confirmed; H3, H6 refuted) and no frozen threshold changes.
 
 ### Added
 - Run-level uncertainty in `tools/intervals.py` -> `docs/report/intervals.{json,md}` (section `run_level`), after the
