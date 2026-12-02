@@ -90,6 +90,10 @@ confirmed; H3, H6 refuted) and no frozen threshold changes.
   (`CellTimeoutError`) or a dead kernel (`DeadKernelError`, e.g. GPU out of memory) skipped the save and lost every
   output. The notebook is now written in a `finally` block and the runner exits 1 naming the exception.
   `tools/hf_jobs/job3_curatorkit.py` likewise uploads the partial notebook (`<name>.failed.ipynb`) before failing (#117).
+- `tools/hf_jobs/job6_package_check.py` read the audit metrics from the top level of the report, but `AuditReport`
+  nests them under `metrics.<name>.value`, so the job always recorded `null` and could not notice an audit that
+  produced no metrics. It now reads the nested values and fails when an exit-0 audit has none. Records only: the
+  audit interface was verified with real values by Job 7, and the saved `job6_package_check.json` stays as it ran (#118).
 
 ## [0.1.2] - 2026-11-24
 
